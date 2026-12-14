@@ -1,0 +1,196 @@
+\appendix
+\section{A proof of the Fourier factorization by line restrictions}\label{app:factor}
+We supply a derivation of \eref{eq:factor} to specify the analytic foundations of the argument. The factorization and the divisor split are due to Liu, Lu, Sun and Yang \cite[Lemmas 2.2 and 3.1]{L}. Here we construct the two factors directly from the zeros on complex lines. The key issue is that choosing a subcollection of zeros on each line separately need not give holomorphic dependence on the line. We obtain this dependence by harmonic comparison on the parameter disks.
+
+Normalize $F=\widehat{\one_K}/V(K)$ and $G=\widehat{\one_L}/V(L)$. Then $F(0)=G(0)=1$, $|F(z)|\le e^{R_0|z|}$, and $F$ and $G$ are Hermitian. Write $H^-(z)=H(-z)$. The Fourier transform of the covariogram gives $FF^-=GG^-$, first on $\R^n$ and then on $\C^n$ by analytic continuation. Let $\mathcal D$ be the common part of the zero divisors of $F,G$ (the lesser multiplicity on each irreducible hypersurface), and let $\mathcal E=\operatorname{div}F-\mathcal D$. Then
+\[
+ \operatorname{div}F=\mathcal D+\mathcal E,\qquad
+ \operatorname{div}G=\mathcal D+\mathcal E^- .
+\]
+Indeed $\operatorname{div}F-\operatorname{div}G$ changes sign under reflection, so reflection exchanges its positive and negative parts. Both $\mathcal D,\mathcal E$ are invariant under $z\mapsto-\bar z$. We use the usual local description of an effective divisor by holomorphic equations differing by units \cite{Dem}.
+
+\paragraph{Local polynomials and exceptional directions.}
+Write $m(v,a)$ for the order at $a$ of a local equation of $\mathcal D$ pulled back by $z\mapsto zv$. No line is contained in the zero set since $F(0)=1$. In particular $m(0,a)=0$. We record two local facts about $m$.
+
+Fix $v_0$ and a radius $R>0$. Choose $\rho>R$ with $F(zv_0)G(zv_0)\ne0$ on $|z|=\rho$. Isolate the zeros in disjoint small disks, one per distinct zero. Near a zero $a$ the Weierstrass preparation theorem \cite[Ch.~II, (2.1)]{Dem} applied in $z$ to the local equation of $\mathcal D$ gives a monic polynomial of degree $m(v_0,a)$ with holomorphic coefficients in $v$. At $v_0$ all its roots are $a$. The polynomial is $1$ when the degree is zero. After shrinking the parameter neighbourhood, the disks contain all zeros under consideration by compactness of the remaining region. Thus the restrictions of $m$ to $|z|\le R$ are obtained by counting roots of finitely many local polynomials. Roots outside the cutoff disk may be retained when testing against functions supported in the disk. This construction can be repeated at each nearby centre with the same multiplicities from $\mathcal D$. Any labelling within a cluster is continuous at its centre, since all its roots have the same limit.
+
+Apply the same construction to $\mathcal E$ and $\mathcal E^-$. In each small disk the resultant of the two residual polynomials is a nonzero germ. Indeed, near $a\ne0$ the map $(v,z)\mapsto(zv,z)$ is biholomorphic, so the two pullbacks still have no common hypersurface. An identically zero resultant would give a common monic factor of positive degree over the fraction field of the local ring in $v$. By Gauss's lemma for the factorial ring of convergent power series \cite[Ch.~II, (2.10)]{Dem}, the factor is defined over the ring itself. At $v_0$ it specializes to a positive power of $z-a$, contradicting the absence of a common hypersurface. Taking the product of the finitely many resultants gives a nonzero holomorphic germ off whose zero set
+\[
+ m(v,a)=\min\{\operatorname{ord}_a F(\cdot\,v),\operatorname{ord}_a G(\cdot\,v)\}
+ \qquad (|a|\le R).
+\]
+
+For each positive integer $R$ this equality therefore holds on an open dense set of directions, dense also on the real slice. For the latter assertion suppose a germ vanishes on a real neighbourhood of a real point. For complex $y$ near that point the affine disk
+\[
+ z\longmapsto y+\tfrac12(1+iz)(\bar y-y),\qquad |z|<2,
+\]
+stays in the domain of the germ and is real for real $z$. One-variable uniqueness at $z=i$ gives vanishing at $y$. Intersect the open sets for all integer radii and their conjugates. Baire's theorem in the two spaces yields the required dense set $S$, stable under conjugation. Equality along the whole line is invariant under nonzero rescaling. At exceptional directions the minimum after restriction may overcount. In Laplace coordinates the real directions correspond to $iv$ for real $v$. The substitution $z\mapsto iz$ preserves the parameter disks, so the same argument applies.
+
+\subsection{Power sums of a sub-divisor}
+Let $0\le\mathcal A\le\operatorname{div}F$ be either divisor. For $v\in\C^n$ let $Z(v)$ be its multiset on the line $z\mapsto zv$, with multiplicity obtained by composing local equations with the line. No local equation vanishes identically along a line segment, since its product with a local complementary factor is the restriction of $F$ and $F(0)=1$. For $v=0$ the multiset is empty. Jensen's formula for $F(zv)$ on $|z|=2s$ gives
+\begin{equation}\label{eq:jensen}
+ N_v(s):=\#\{a\in Z(v):|a|\le s\}\le 2R_0 |v|s/\log 2 .
+\end{equation}
+For $v$ in a compact set the zeros stay uniformly away from zero. For $k\ge2$ the sums
+\[
+ P_k(v)=\sum_{a\in Z(v)}a^{-k}
+\]
+converge absolutely with locally uniform tails $O(R^{1-k})$ beyond radius $R$, by dyadic summation.
+
+This is the setting of Ueda's power-sum lemma \cite[Section 2.2, Lemma 3]{Ue}. We give the following proof under \eref{eq:jensen}. It uses only finite clusters and harmonic comparison.
+
+Fix $|b|=1$. In the variable $w=a^{-k}$ use the continuous function
+\[
+ u_{b,d}(w)=
+ \begin{cases}
+  \Re(bw)(1-d^2/|w|^2)+3d\log(|w|/d), & |w|\ge d,\\
+  0, & |w|<d,
+ \end{cases}
+ \qquad d>0.
+\]
+The outer expression vanishes on the circle. It is harmonic off zero since its first term is $\Re(bw-d^2\bar b/w)$. On $d\le r=|w|\le 2d$ it is nonnegative, by
+\[
+ r(1-d^2/r^2)=(r+d)(1-d/r)\le 3d\log(r/d).
+\]
+Thus at every point the function admits a local harmonic minorant touching it there. On the circle one can use zero.
+
+Set $U_{b,d}(v)=\sum_{a\in Z(v)}u_{b,d}(a^{-k})$. This is a continuous finite trace locally, by the polynomial description above. At a fixed parameter choose one lower test per cluster. Near the common root the test composed with $a\mapsto a^{-k}$ is the real part of a holomorphic function $h$. If $Q$ is the cluster polynomial and $\Gamma$ a small enclosing circle, the corresponding holomorphic trace is
+\[
+ \sum_{Q(v,a)=0} h(a)
+ =\frac{1}{2\pi i}\int_\Gamma h(z)\frac{\partial_z Q(v,z)}{Q(v,z)}\,dz .
+\]
+This holds with multiplicities even when roots coincide. Adding the real parts gives a touching lower test harmonic along every holomorphic disk. The local sub-mean inequality follows, hence $U_{b,d}$ is subharmonic on each such disk.
+
+On a compact set of parameters let $N_v(s)\le Bs$. Take $T\ge1$ and $d=T^{-2k}$. Outside $|a|\le T^2$ the omitted tail is at most $4B/T^2$ by dyadic summation with exponent two. Inside, $1\le B|a|$ at every zero and
+\[
+ |u_{b,d}(w)-\Re(bw)|\le d(1+3\log(|w|/d)),\qquad
+ \log(|w|/d)\le k\log(BT^2)\le k(B+1)T .
+\]
+Multiplication by $N_v(T^2)$ gives the uniform bound
+\[
+ |U_{b,d}(v)-\Re(bP_k(v))|\le B\bigl(5+3k(B+1)\bigr)/T .
+\]
+The limits for $b$ and $-b$ are opposite subharmonic functions on each disk. Thus both components of $P_k$ are harmonic there.
+
+Finally let $f=P_k\circ\gamma$ for a holomorphic disk $\gamma$ centred at parameter zero. Homogeneity gives $P_k((1+z)\gamma(z))=g(z)f(z)$ with $g(z)=(1+z)^k$. Both $f$ and $gf$ are harmonic, so their $z$-derivatives are holomorphic. Near zero,
+\[
+ f=\frac{\partial_z(gf)-g\,\partial_z f}{g'},\qquad g'(0)=k\ne0 .
+\]
+This proves holomorphy on affine lines. Continuity and separate holomorphy give joint holomorphy. The identity $P_k(tv)=t^kP_k(v)$ now gives a homogeneous polynomial by the Taylor series at the origin.
+
+\subsection{Canonical products}
+Put $E_1(w)=(1-w)e^w$ and define
+\[
+ H_{\mathcal A}(v)=\prod_{a\in Z(v)} E_1(1/a).
+\]
+For fixed $v$, $H_{\mathcal A}(zv)=\prod_a E_1(z/a)$ is entire in $z$ by \eref{eq:jensen}. For $v$ in a fixed ball these products are uniformly bounded on each fixed $z$-disk. The finitely many near factors have uniformly bounded number and arguments, and the distant ones have logarithms bounded by $2|z/a|^2$. Near $z=0$ their logarithm is $-\sum_{k\ge2}P_k(v)z^k/k$. Thus every coefficient of the product in $z$ is a polynomial in $v$. Cauchy's estimate on $|z|=2$ gives local uniform convergence of the Taylor series at $z=1$ as $v$ varies. This proves that $H_{\mathcal A}$ is entire, with value one and zero gradient at the origin. Invariance of $\mathcal A$ under $v\mapsto-\bar v$ gives $Z(-\bar v)=\overline{Z(v)}$ and hence Hermitian symmetry.
+
+\subsection{Exponential type by finite reflection}
+For real $u$ put $f(z)=F(izu)$ and $M=R_0|u|$. Positivity of the integrand gives $f(r)>0$ for real $r$. We have $|f(z)|\le e^{M|\Re z|}$ and $f(\bar z)=\overline{f(z)}$.
+
+For any conjugation-invariant submultiset $A$ of the zeros of $f$ we claim
+\begin{equation}\label{eq:finiteflip}
+ \left|\prod_{a\in A} E_1(z/a)\right|\le e^{2M|z|}.
+\end{equation}
+
+First suppose $h$ is entire and $|(1-cz)h(z)|\le1$ on $\Re z\ge0$. Then $|(1+\bar c z)h(z)|\le1$ there too. Indeed, the moduli agree on the imaginary axis. For $c\ne0$ the ratio of the two linear moduli tends uniformly to one on large semicircles. Apply the maximum principle on half-disks and let their radii tend to infinity. The case $c=0$ is immediate.
+
+Write $c=1/a$ and set $P_c(z)=(1-cz)(1+cz)$ and $B_c(z)=1+2|\Re c|z+|c|^2z^2$. Reflecting one of the two linear factors of $P_c$, according to the sign of $\Re c$, gives $B_c$. Hadamard's formula gives $f(z)f(-z)=\prod_a P_{1/a}(z)$, with multiplicities. For a finite selection $T$ of these zeros let $P_T,B_T$ denote the corresponding products. Factor $f(z)f(-z)=P_T(z)h_T(z)$ with $h_T$ entire, retaining the remaining paired factors. The function $e^{-2Mz}P_T(z)h_T(z)$ is bounded by one on the right half-plane. The same holds after replacing $P_T$ by $B_T$.
+
+For $r\ge0$ each $B_c(r)\ge1$. With a fixed finite selection $D\subset T$ we obtain
+\[
+ B_D(r)|f(r)f(-r)|\le B_T(r)|f(r)f(-r)|\le e^{2Mr}|P_T(r)|.
+\]
+Exhaust the zeros by $T$ and cancel the strictly positive $f(r)f(-r)$. Thus $B_D(r)\le e^{2Mr}$. Applying this bound at $r/j$ and taking $j$th powers gives
+\[
+ \prod_{a\in D} e^{2r|\Re(1/a)|}
+ =\lim_{j\to\infty}\prod_{a\in D}\left(1+2r|\Re(1/a)|/j\right)^j
+ \le e^{2Mr}.
+\]
+For $r=|z|$, expanding the two linear terms yields
+$|E_1(cz)E_1(c\bar z)|\le B_c(r)e^{2r|\Re c|}$.
+Multiplying over finite $D\subset A$ gives a bound $e^{4Mr}$. In the limit the left side is the squared modulus of the canonical product by conjugation invariance. This proves \eref{eq:finiteflip}.
+
+\paragraph{Complex directions.}
+Take $A$ to be the zeros of either restricted divisor in Laplace coordinates. For $v\in\C^n$, apply the maximum principle to $w\mapsto H_{\mathcal A}(v+w^2\bar v)$ on the unit disk. On $|w|=1$ the argument is $2w\Re(\bar w v)$, a complex multiple of a real vector. Thus $|H_{\mathcal A}(v)|\le e^{4R_0|v|}$.
+
+\paragraph{Coefficients in the formal reduction.}
+For the Laplace functional $x\mapsto a\cdot x$, put $Q_k(a)=[t^k]H_{\mathcal A}(ita)$. On generic real lines, Cauchy's estimate at radius $k/(2R_0|u|)$ gives $|Q_k(u)|\le(2eR_0|u|/k)^k\le(2eR_0|u|)^k/k!$ for $u\ne0$, $k\ge1$ and $R_0>0$. Also $Q_k(0)=0$ for $k>0$ and $Q_0=1$. Continuity gives the same estimate on all real directions. In Lean the disk argument is applied to each homogeneous polynomial before summation, so no joint analyticity of the product is needed at this step.
+
+\subsection{Assembly}
+Let $c_K,c_L$ be the centroids. Restricting the two divisor decompositions to any line, Hadamard's theorem \cite{Lev} and the values and derivatives at zero give
+\[
+ F(v)=e^{-ic_K\cdot v}H_{\mathcal D}(v)H_{\mathcal E}(v),\qquad
+ G(v)=e^{-ic_L\cdot v}H_{\mathcal D}(v)H_{\mathcal E}(-v).
+\]
+Put $c_\pm=(c_K\pm c_L)/2$. The choices
+$\alpha(v)=e^{-ic_+\cdot v}H_{\mathcal D}(v)$ and
+$\beta(v)=V(K)e^{-ic_-\cdot v}H_{\mathcal E}(v)$
+give \eref{eq:factor} with all the stated properties since $V(L)=V(K)$.
+
+\clearpage
+\subsection{Local common zeros by subresultants}\label{app:gcd}
+For the meromorphic greatest common divisor in an analytic family see \cite[\S6.2]{KP}. We give the local argument used in the formal proof. It constructs the multiplicities needed in Appendix~\ref{app:factor} using only polynomials in one variable. The distinction between specializing a common factor and taking the greatest common divisor after specialization is essential.
+
+Fix a direction $x$ and $R>0$. Choose $\rho>R$ so that $F(zx)$ has no zero on $|z|=\rho$. This remains true for $F(zv)$ when $v$ is near $x$. For $k\ge0$ the integral
+\[
+ \frac{1}{2\pi i}\int_{|z|=\rho}z^k
+       \frac{\partial_z F(zv)}{F(zv)}\,dz
+\]
+is holomorphic in $v$ and counts the $k$th powers of the zeros inside, with multiplicity. For $k=0$ it is locally constant, say equal to $m$. Newton's identities give a monic polynomial $P_v$ of degree $m$ with those roots and holomorphic coefficients. Construct $Q_v$ of degree $n$ for $G$ in the same way, possibly using a different radius greater than $R$.
+
+Let $j$ be the first index for which the principal subresultant coefficient $g(v)$ of $P_v,Q_v$ is nonzero as a germ at $x$. Such an index exists since the terminal coefficient at $\min(m,n)$ is $1$. Shrink the neighbourhood so that all earlier coefficients vanish. Where $g(v)\ne0$, the monic greatest common divisor $D_v$ has degree $j$. For $j<\min(m,n)$ the $j$th subresultant is $g(v)D_v$. In the terminal case $D_v$ is the polynomial of smaller degree, with either choice in case of equality. Thus each coefficient $[z^i]D_v$ is a quotient $f_i(v)/g(v)$ of holomorphic functions.
+
+These quotients are locally bounded. Indeed, writing $M$ for Mahler measure, the monic quotient $P_v/D_v$ has measure at least one, whence
+\[
+ |[z^i]D_v|\le \binom jiM(D_v)
+ \le \binom jiM(P_v)
+ \le \binom ji\sum_{\ell=0}^m |[z^\ell]P_v|.
+\]
+Choose $e$ so that $z\mapsto g(x+ze)$ is not identically zero, by taking a line to a nearby point where $g\ne0$. For some small $r>0$, $g(v+ze)$ is nonzero on $|z|=r$ for all $v$ close to $x$. The function
+\[
+ c_i(v)=\frac{1}{2\pi i}\int_{|z|=r}
+       \frac{f_i(v+ze)}{g(v+ze)}\,\frac{dz}{z}
+\]
+is holomorphic in $v$. When $g(v)\ne0$ it equals $f_i(v)/g(v)$ by one-variable removability and Cauchy's formula. Set $D_v=z^j+\sum_{i<j}c_i(v)z^i$ throughout the neighbourhood. The remainders on division of $P_v,Q_v$ by this monic polynomial are continuous and vanish on a dense set. Thus $D_v$ divides both polynomials everywhere, even where the degree of the pointwise greatest common divisor jumps.
+
+At any nearby centre, isolate the distinct roots of $D_v$ in disjoint disks. The same power-sum argument gives one polynomial per disk. Each labelling is continuous at the centre since all roots in a given disk tend to its central root. On $|z|\le R$ their multiplicities agree with the lesser line orders off $\{g=0\}$. At a point inside both cutoff disks, count the roots of each family in a small circle containing no other root of either family. The counts are locally constant and agree at nearby directions outside both exceptional sets. This proves compatibility on the interiors of the cutoff disks, which exhaust the plane.
+
+\clearpage
+\section{A uniform compact set for the inverse transforms}\label{app:pw}
+
+Here we give the version of Paley--Wiener used in the formal proof. We only need a common ball. Section~5.1 then recovers the sharper, body-dependent support by a weighted estimate.
+
+Use frequency $\xi$ with Fourier phase $-2\pi i x\cdot\xi$. Let $f$ be entire on $\C^n$, with $f|_{\R^n}\in L^2$ and $f(-\xi)=\overline{f(\xi)}$ for real $\xi$. Suppose that for real $\xi,x$ and complex $z$,
+\[
+ |f(\xi+zx)|\le M\exp\{a(|\xi|+|z|\,|x|)\},\qquad a\ge0.
+\]
+An exponential type bound in the dual coordinates gives this estimate by the triangle inequality. The constant $M$ can depend on the shift. Take $d=n+1$. We show that the real inverse transform vanishes almost everywhere outside the closed ball of radius $a+d+1$.
+
+For $t>0$ put $f_t(\xi)=e^{-|\xi|^2/t}f(\xi)$. Its inverse transform at $x$ is $I(0)$, where
+\[
+ I(z)=\int_{\R^n}
+ e^{2\pi i(\xi\cdot x+z|x|^2)}
+ e^{-(|\xi|^2+2z\,\xi\cdot x+z^2|x|^2)/t}
+ f(\xi+zx)\dd\xi .
+\]
+The quadratic polynomial in the second exponential continues the real square norm along the line. To bound the integrand, put $X=|x|$ and $Y=|\xi|$. Use
+\[
+ (a+d)Y\le (a+d)^2t+\frac{Y^2}{4t},
+ \qquad 2|z|XY\le 2|z|^2X^2+\frac{Y^2}{2}.
+\]
+It follows that the absolute value of the integrand is at most
+\[
+ M e^{-dY}\exp\left((a+d)^2t+a|z|X+
+       \frac{3|z|^2 X^2}{t}-2\pi\operatorname{Im}(z)X^2\right).
+\]
+This bound is integrable in $\xi$, locally uniformly in $z$. Cauchy's estimate on a slightly larger disk gives the same domination up to a constant for the first derivative. Hence $I$ is entire. For real $z$, translation of $\xi$ gives $I(z)=I(0)$, so the equality holds throughout $\C$.
+
+At $z=it$ the exponent in parentheses is
+$t((a+d)^2+aX-(2\pi-3)X^2)$. If $X\ge a+d+1$, then $a+d<X$, $a<X$ and $2\pi-3>3$. Thus the exponent is at most $-t$ and
+\[
+ |I(0)|\le M e^{-t}\int_{\R^n}e^{-d|\xi|}\dd\xi .
+\]
+Consequently the inverse transforms of $f_t$ tend pointwise to zero outside the ball. Dominated convergence gives $f_t\to f$ in $L^2$. By Plancherel, the inverses converge in $L^2$ and a subsequence converges almost everywhere. Hermitian symmetry makes each regularized inverse real, so the limit is real and has the asserted support. It is now in $L^1$ by compactness. Its continuous Fourier transform agrees with $f$ almost everywhere, hence everywhere on $\R^n$.
+
+The order of choices matters. The ball depends only on the common rate $a$ and the dimension. It may be enlarged once to contain both bodies before the inverses are chosen. The exceptional null sets in the support statements may depend on the individual shifts.

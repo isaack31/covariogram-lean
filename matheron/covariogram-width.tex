@@ -1,0 +1,491 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,geometry,xcolor,fancyhdr}
+\usepackage{hyperref}
+\geometry{top=27mm,bottom=26mm,left=29mm,right=29mm,headheight=15pt,headsep=13pt}
+\definecolor{accent}{HTML}{174958}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={A sharp diameter bound for covariogram ambiguity},pdfauthor={Emile BUNEL HORRIERE}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape E. Bunel Horriere}
+\fancyhead[R]{\footnotesize\itshape A sharp diameter bound for covariogram ambiguity}
+\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Sp}{\mathbb S^{n-1}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,d}
+\newcommand{\Vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\intr}{\operatorname{int}}
+
+\newcommand{\eref}[1]{\eqref{#1}}
+\numberwithin{equation}{section}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE A sharp diameter bound for\\[4pt] covariogram ambiguity\par}
+\vspace{11pt}
+{\large Emile Bunel Horriere\par}
+\vspace{5pt}
+{\small Research draft \enspace$\cdot$\enspace 12 December 2026}
+\end{center}
+
+\begin{abstract}
+Let $K$ be a convex body in $\R^n$, $n\ge2$. If its diameter is at most $2\sqrt2$ times its inradius, its covariogram determines it up to translation and central reflection. For $n\ge4$ the constant is optimal. Products of truncated balls give ambiguous examples approaching the threshold from above. Starting from the Fourier factorization of Liu, Lu, Sun and Yang, we compare normal averages on caps by approximating the cells of a finite family of supporting planes. Four supporting faces then force a strict lower bound on the diameter of any ambiguous body. The argument requires no smoothness of the boundary. The diameter bound and the exact infimum are formalized in Lean.
+\end{abstract}
+
+\section{The geometric statement}\label{sec:main}
+Let $K$ be a compact convex set with nonempty interior in $\R^n$, $n\ge 2$. Its covariogram is
+\[
+ g_K(x)=V(K\cap(K+x)),\qquad V=\Vol_n.
+\]
+We call $K$ \emph{ambiguous} if some convex body $L$ has $g_L=g_K$ and is a translate of neither $K$ nor $-K$. Write $D(K)=\diam K$ and let $r(K)$ be the radius of a largest Euclidean ball in $K$.
+
+\begin{thm}\label{th:main}
+If $K$ is ambiguous, then $D(K)>2\sqrt 2\,r(K)$. For every $n\ge4$,
+\[
+ \inf\big\{D(K)/r(K): K\subset\R^n\ \text{ambiguous}\big\}=2\sqrt2.
+\]
+The infimum is not attained.
+\end{thm}
+
+For an invertible linear map $T$, $g_{TK}(x)=|\det T|g_K(T^{-1}x)$. Thus it suffices to find one affine position with $D\le2\sqrt2\,r$. In particular, uniqueness holds if
+\begin{equation}\label{eq:sandwich}
+ a+E\ \subset K\ \subset b+\sqrt2\,E
+\end{equation}
+for a full-dimensional origin-centred ellipsoid $E$. The centres may differ.
+
+Averkov and Bianchi proved planar uniqueness \cite{AB}. Bianchi's product construction gives ambiguity for $n\ge4$ \cite{Bi}. Liu, Lu, Sun and Yang \cite{L} recently announced three-dimensional uniqueness. Their Section 4 fixes $n=3$. Our argument uses their factorization in Lemma 3.1(i), which is stated for arbitrary $n$. We give the geometric deduction first, then prove the required extension of their contact argument. Appendix~\ref{app:factor} gives a derivation of the factorization using a cutoff on complex lines.
+
+\subsection{The contact property}
+Write $h_M(u)=\max_{x\in M}u\cdot x$ and $F_M(u)=\{x\in M:u\cdot x=h_M(u)\}$.
+On $\Sp$, put $w_M(u)=h_M(u)+h_M(-u)$. Let $S_M$ be the surface area measure, the image of $\HH^{n-1}$ on the regular part of $\partial M$ by the outer unit normal $\nu_M$. Superscripts $e,o$ denote half the sum and half the difference with the antipodal reflection, for functions and measures alike.
+
+\begin{prop}\label{pr:contact}
+If $g_K=g_L$, then $S_K^e=S_L^e$. On $U=\supp |S_K^o|$ there is a continuous even map $\tau:U\to\{-1,1\}$ with $S_L^o=\tau S_K^o$. Put $U_\pm=\{\tau=\pm1\}\subset U$. For $u\in U_+$, $v\in U_-$ and $M=K,L$,
+\begin{equation}\label{eq:contact}
+ F_M(\epsilon u)\cap F_M(\delta v)\ne\varnothing
+       \qquad(\epsilon,\delta\in\{-1,1\}).
+\end{equation}
+\end{prop}
+We prove Proposition~\ref{pr:contact} in Sections~\ref{sec:input}--\ref{sec:end}. All arguments up to the end of the present section are geometric consequences of this proposition and $V(K)=V(L)$.
+
+\subsection{A quantitative obstruction}
+Translate an inball of $K$ to the origin and put $r=r(K)$, $D=D(K)$, $h=h_K$, $w=w_K$. Suppose $L$ witnesses ambiguity. Both classes have positive $|S_K^o|$-measure. Otherwise $S_L=S_K$ or $S_L=S_{-K}$, and Minkowski uniqueness gives a contradiction \cite{Sch}. Define
+\[
+ \sigma_\pm=\max_{u\in U_\pm}|h(u)-h(-u)|.
+\]
+These maxima exist by compactness. In fact,
+\begin{equation}\label{eq:strict}
+ \sigma_+>0,\qquad \sigma_->0,\qquad
+ D^2\ \ge\ (2r+\sigma_+)^2+(2r+\sigma_-)^2.
+\end{equation}
+
+To prove positivity, use the mixed volume $V(L[n-1],P)=n^{-1}\int h_P\dd S_L$.
+For $P=K,-K$, the first inequality of Minkowski is strict because equality for equal volumes would make $P$ and $L$ translates \cite{Sch}. Subtracting $\int h_P\dd S_P=nV(K)$ gives
+\begin{align*}
+ 0&< n\big(V(L[n-1],K)-V(K)\big)=-2\int_{U_-} h^o\dd S_K^o,\\
+ 0&< n\big(V(L[n-1],-K)-V(K)\big)=-2\int_{U_+} h^o\dd S_K^o.
+\end{align*}
+Indeed $S_L-S_K=-2S_K^o|_{U_-}$ and $S_L-S_{-K}=2S_K^o|_{U_+}$. Each restriction is odd, and $h_{-K}^o=-h^o$. Thus $h^o$ cannot vanish identically on either class.
+
+For $u\in U_+$ and $v\in U_-$, take points $p,q,z,t$ of $K$ from \eref{eq:contact} with signs $++$, $--$, $+-$, $-+$, respectively. If $x=p-q$, $y=z-t$, $a=w(u)$ and $b=w(v)$, then
+\[
+ (u\cdot x,v\cdot x)=(a,b),\qquad (u\cdot y,v\cdot y)=(a,-b).
+\]
+The cross terms cancel in
+\[
+ 0\le |x-au-bv|^2+|y-au+bv|^2
+       =|x|^2+|y|^2-2(a^2+b^2).
+\]
+Consequently $a^2+b^2\le D^2$ even when $u$ and $v$ are oblique.
+Choose maximizers for the two $\sigma$'s and use $w(u)\ge 2r+|h(u)-h(-u)|$. This proves \eref{eq:strict}, including strict exclusion of the endpoint $D^2=8r^2$.
+
+The image of $K$ under $x\mapsto(u\cdot x,v\cdot x)$ fills its bounding rectangle by convexity and the four contacts. The map is invertible on $\operatorname{span}(u,v)$ since $u\ne\pm v$. Thus ambiguity requires a parallelogram as a two-dimensional orthogonal projection. It also requires $\diam F_K(u)\ge w(v)$ since $p,z\in F_K(u)$ and $v\cdot(p-z)=b$.
+
+In particular, a strictly convex body is determined by its covariogram up to the two allowed operations, since each support face is a singleton. The same conclusion holds for any body with $C^1$ boundary, since a common support point in \eref{eq:contact} would have two distinct normals. These consequences have no diameter restriction. For a different sufficient condition based on the absolutely continuous part of $S_K$, see Chen \cite{Chen}.
+
+\subsection{Sharpness}
+For $j\ge2$ let $B^j$ be the closed unit ball and put
+\[
+ T_j=B^j\cap\{x_1\le 1-\varepsilon\},\qquad 0<\varepsilon<1.
+\]
+The two faces of normals $\pm e_1$ have different dimensions, so $T_j$ is not centrally symmetric. Its diameter is $2$ by the points $\pm e_2$. Its inradius is $1-\varepsilon/2$, by the first coordinate width and the inscribed ball centred at $-\varepsilon e_1/2$.
+For $n\ge4$ set $A=T_2$, $C=T_{n-2}$. Following \cite[Theorem 1.2]{Bi}, take
+\[
+ K=A\times C,\qquad L=A\times(-C).
+\]
+Fubini and evenness of $g_C$ give $g_K=g_L$. Projection onto the second or first factor rules out $L=a+K$ or $L=a-K$, respectively. Diameters add in quadrature, and the inradius of a product is the smaller inradius, by projecting any inscribed ball and combining the two incentres. Hence
+\[
+ \frac{D(K)}{r(K)}=\frac{2\sqrt2}{1-\varepsilon/2}\ \longrightarrow\ 2\sqrt2
+ \quad(\varepsilon\downarrow0).
+\]
+Also $(1-\varepsilon)B^n\subset K\subset\sqrt2 B^n$. Thus any larger outer factor in \eref{eq:sandwich} permits ambiguity, even with coincident centres. This proves sharpness independently of Proposition~\ref{pr:contact}.
+
+\section{Fourier input and the boundary identity}\label{sec:input}
+For the rest of the proof assume $g_K=g_L$. Evaluation at zero gives $V(K)=V(L)$. The supports give $K-K=L-L$, so $h_K^e=h_L^e>0$ on $\Sp$. By slicing into chords parallel to $u$, the right derivative of $g_M(tu)$ at $0$ is minus the $(n-1)$-volume of the projection of $M$ onto $u^\perp$. Indeed a chord of length $\ell$ contributes $(\ell-t)_+$, and the projection boundary has measure zero. Cauchy's projection formula and injectivity of the cosine transform on even measures \cite{Gar,Sch} give $S_K^e=S_L^e$.
+
+We record the exact input from the recent preprint. Use the Fourier kernel $e^{-i\xi\cdot x}$. As in \cite[Lemma 3.1(i)]{L}, there are entire functions $\alpha,\beta$ of finite exponential type satisfying
+\begin{equation}\label{eq:factor}
+ \widehat{\one_K}(z)=\alpha(z)\beta(z),\qquad
+ \widehat{\one_L}(z)=\alpha(z)\beta(-z),\qquad \alpha(0)=1.
+\end{equation}
+Both are Hermitian, meaning $f(-\bar z)=\overline{f(z)}$. We prove this statement in Appendix~\ref{app:factor}. The reduction in this section follows \cite[Section 3 and (4.11)]{L}.
+
+Use $(M,N)=(K,L)$ or $(L,K)$. In the second ordering replace $\beta$ by $\beta(-\,\cdot\,)$, denoting the factor used in each ordering by $\beta_M$. Write $R_0=\max_{K\cup L}|x|$ and set
+\[
+ Z_M(\eta)=\int_M e^{\eta\cdot x}\dd x,\qquad
+ \zeta_M(\eta)=\log\frac{\alpha(i\eta)}{\beta_M(i\eta)}.
+\]
+Both factors on $i\R^n$ are real and positive by continuity, their values at zero and the positivity of $Z_M$. In particular
+\begin{equation}\label{eq:common}
+ \zeta_K-\log Z_L=\zeta_L-\log Z_K=-\log\big(\beta(i\eta)\beta(-i\eta)\big)
+\end{equation}
+is even as a function of $\eta$.
+
+\begin{lem}\label{lem:X}
+There exists $X_M\in L^2(M;\R^n)$ such that
+\begin{align}
+ D_M(\eta):=\nabla\zeta_M(\eta)
+ &=\frac{\int_M e^{\eta\cdot x}X_M(x)\dd x}{Z_M(\eta)}\in N,\label{eq:D}\\
+ \int_M e^{\eta\cdot x}|X_M(x)|^2\dd x&\le 2R_0^2 Z_M(\eta).\label{eq:energy}
+\end{align}
+For every $a\in\R^n$,
+\begin{equation}\label{eq:exit}
+ \sum_{\epsilon=\pm1}\int_{M\setminus(M+\epsilon a)} X_M(x)\dd x
+ =\sum_{\epsilon=\pm1}\int_{N\setminus(N+\epsilon a)} x\dd x.
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $P_\theta(z)=\alpha(z+i\theta)\beta_M(z-i\theta)$ and let $Q_\theta$ be its counterpart with the bodies interchanged. Hermitian symmetry gives
+\[
+ |P_\theta(\xi+i\eta)|=|Q_\eta(\xi+i\theta)|,\qquad
+ |P_\theta(\xi)|=|\widehat{\one_N}(\xi+i\theta)|.
+\]
+The shifted factors remain Hermitian because $-\overline{z\pm i\theta}=-\bar z\pm i\theta$. Thus, by Plancherel, $P_\theta$ has a real $L^2$ inverse transform $p_\theta$. For clarity about support, $z\mapsto Q_\eta(\xi+z\theta)$ has type at most $c|\theta|$ with $c$ independent of $\xi,\eta$, and is bounded on the real axis by $Z_M(\eta)$. The one-variable Phragm\'en--Lindel\"of estimate for entire functions of exponential type \cite{Lev} at $z=i$ gives
+$|P_\theta(\xi+i\eta)|\le e^{c|\theta|}V(M)e^{h_M(\eta)}$.
+Paley--Wiener--Schwartz \cite[Thm.~7.3.1]{Hor} gives support in $M$. Likewise $q_\eta$ is supported in $N$. The transform identities extend to complex arguments by analyticity. Plancherel now yields
+\begin{equation}\label{eq:weight}
+ \int_M e^{2\eta\cdot x}p_\theta^2\dd x
+ =\int_N e^{2\theta\cdot x}q_\eta^2\dd x .
+\end{equation}
+
+Since $p_0=\one_M$ and $P_\theta(0)=Z_N(\theta)$,
+$\|p_{sv}-p_0\|_2^2=\int_N(e^{sv\cdot x}-1)^2\dd x=O(s^2)$.
+The difference quotients converge weakly in $L^2(M)$ to $v\cdot X_M$.
+Indeed, for each $\xi$ the transform of any weak limit at $\xi$ equals $\left.\frac{d}{ds}P_{sv}(\xi)\right|_{s=0}$ and depends linearly on $v$. Uniqueness of the transform and the coordinate directions give the asserted field.
+
+Fix $\eta,v$ and let $\Phi(s)=P_{sv}(i\eta)=\int_M e^{\eta\cdot x}p_{sv}(x)\dd x$. Differentiation gives
+$\Phi'(0)=Z_M(\eta)\,v\cdot\nabla\zeta_M(\eta)=\int_M e^{\eta\cdot x}v\cdot X_M(x)\dd x$.
+By \eref{eq:weight}, with $q=q_{\eta/2}$,
+\[
+ H(s)=\int_M e^{\eta\cdot x}(p_{sv}-1)^2\dd x
+     =\int_N e^{2sv\cdot x}q^2\dd x-2\Phi(s)+Z_M(\eta).
+\]
+Since $H'(0)=0$ and $\int_N q^2=Z_M(\eta)$, $D_M(\eta)$ is the barycentre of the probability density $q^2/Z_M(\eta)$ in $N$. Also
+$\Phi(s)\Phi(-s)=Z_M(\eta+sv)Z_M(\eta-sv)\ge Z_M(\eta)^2$.
+The arithmetic-geometric mean inequality gives $\Phi''(0)\ge0$. Weak lower semicontinuity bounds the weighted squared norm of $v\cdot X_M$ by $H''(0)/2\le2\int_N(v\cdot x)^2q^2\dd x$. Sum over an orthonormal basis to obtain \eref{eq:energy}.
+
+Finally, put $T_af=f-f(\,\cdot-a)$. The real-axis modulus identity gives $\|T_ap_{sv}\|_2^2=\|T_a(e^{sv\cdot x}\one_N)\|_2^2$. Differentiate at $s=0$, pairing the weak difference quotient with the strongly convergent sum. For $f$ supported in $M$, $\langle T_a\one_M,T_af\rangle$ is the sum of the two exit integrals of $f$. Varying $v$ gives \eref{eq:exit}.
+\end{proof}
+
+\section{Boundary layers in arbitrary dimension}\label{sec:layers}
+Fix $M$, abbreviate $X=X_M$, $\nu=\nu_M$, $d=n-1$ and $dS=d\HH^d|_{\partial M}$, and write
+\[
+ \begin{gathered}
+ d_u(x)=h_M(u)-u\cdot x,\qquad C(u,t)=M\cap\{d_u\le t\},\\
+ \delta(x)=\operatorname{dist}(x,\partial M)=\min_{u\in\Sp}d_u(x)\qquad(x\in M).
+ \end{gathered}
+\]
+We give the dimension dependence in the estimates of \cite[Lemmas 4.1--4.5]{L}. Constants in $O(\cdot)$ may depend on the fixed bodies and dimension.
+
+\subsection{Radial coordinates and packing}
+Fix $z_0\in\operatorname{int}M$. Write $H_v=d_v(z_0)$, with $0<m\le H_v\le R$ on $\Sp$. At a regular point $p$ with normal $u=\nu(p)$ put $b(p)=(p-z_0)/H_u$. Thus $u\cdot b(p)=1$. At scale $\omega>0$ use
+\[
+ x=p-\omega s b(p)=z_0+\lambda(p-z_0),\qquad
+ \lambda=1-\omega s/H_u,\qquad 0<s<H_u/\omega .
+\]
+The volume element in these coordinates is
+\begin{equation}\label{eq:density}
+ \frac{\dd x}{\omega}=\theta_\omega(p,s)\dd S(p)\dd s,\qquad
+ \theta_\omega(p,s)=\one_{\{0<s<H_u/\omega\}}(1-\omega s/H_u)^d .
+\end{equation}
+Indeed, the map $(p,\lambda)\mapsto z_0+\lambda(p-z_0)$ on $\partial M\times(0,1)$ is injective and covers the interior except $z_0$. Its tangential Jacobian is $\lambda^d H_u$ almost everywhere. Apply the area formula in Lipschitz charts \cite{EG}, then substitute for $\lambda$ at fixed $p$. No derivative of the normal occurs. In particular $0\le\theta_\omega\le1$ and $\theta_\omega\to1$ uniformly on finite positive strips. Since
+\[
+ d_v(x)=\lambda d_v(p)+(1-\lambda)H_v,\qquad
+ (m/R)\omega s\le\delta(x)\le\omega s ,
+\]
+the layer $\{\delta\le t\}$ in $M$ has volume $O(t)$.
+
+Homothety about a support point yields $V(C(u,at))\le\max(1,a^n)V(C(u,t))$ for $a,t>0$. Any family of depth-$t$ caps admits a finite selection $C(u_i,t)$ such that
+\begin{equation}\label{eq:packing}
+ \bigcup C(u,t)\subset\bigcup_i C(u_i,ct),\qquad
+ \sum_i V(C(u_i,t))=O(t),\qquad c=2(n+1).
+\end{equation}
+In fact, for a cap $C$ with centroid $z$, $x\in C$ and any $v$, integrate the inclusions
+$\lambda x+(1-\lambda)C\subset C\cap\{d_v\ge\lambda d_v(x)\}$ for $0\le\lambda\le1$ to get $d_v(x)\le(n+1)d_v(z)$. Thus $d_v(x)\le c\,d_v(y)$ on the half-size copy $y\in(z+C)/2$. Choose a maximal family with disjoint interiors of these copies. Each has volume $2^{-n}V(C)$, bounded below for fixed $t$ by homothety from $M$ for $t<\diam M$. All lie in $\{\delta\le t\}$ of volume $O(t)$ by \eref{eq:density}. This proves finiteness, the sum bound, and the covering by maximality. Large $t$ is immediate.
+
+Using \eref{eq:energy} at $u/t$, and integrating $e^{-d_u/t}$ in layers using cap growth, gives
+\begin{equation}\label{eq:cap}
+ \int_{C(u,t)}|X|^2\dd x\le2eR_0^2\int_M e^{-d_u/t}\dd x=O(V(C(u,t))).
+\end{equation}
+Apply \eref{eq:packing} to all caps and enlarge each selected cap by the factor $c$ to obtain
+\begin{equation}\label{eq:layer}
+ \int_{\delta\le t}(1+|X|^2)\dd x=O(t)\qquad(t>0).
+\end{equation}
+
+\subsection{Even tests from translated overlaps}
+For $dS\dd s$-almost every $(p,s)$ put
+$W_\omega(p,s)=\theta_\omega(p,s)X(p-\omega s b(p))$, with value zero where $\theta_\omega=0$. The choice of representative of $X$ is immaterial by \eref{eq:density}. By \eref{eq:layer},
+$\int_{\partial M\times(0,T)} |W_\omega|^2\dd S\dd s=O(T)$.
+Along a subsequence of any sequence $\omega\downarrow0$, these fields converge weakly on every finite strip to $W$, by extraction on integer strips. This may be done for both bodies at once.
+
+\begin{lem}\label{lem:even}
+For every continuous even vector function $F$ on $\Sp$ and every continuous exponentially decaying $k$ on $[0,\infty)$ with $\int_0^\infty k=1$,
+\begin{equation}\label{eq:even}
+ \int_{\partial M}\int_0^\infty k(s) F(\nu(p))\cdot W(p,s)\dd s\dd S(p)
+ =\int_{\partial N} F(\nu_N(q))\cdot q\dd\HH^d(q).
+\end{equation}
+\end{lem}
+\begin{proof}
+Use $a=\omega v$ in \eref{eq:exit} and divide by $\omega$. At a regular $p$, if $u\cdot z<0$ then $p+\omega z$ lies in $M$ for small $\omega$. Otherwise a sequence of separating unit normals would have a limit supporting $M$ at $p$ with nonnegative scalar product with $z$, contradicting uniqueness of $u$. If $u\cdot z>0$ the supporting plane excludes $p+\omega z$. Apply this to $z=-s b(p)\pm v$. For $s>0$ outside the single value $|u\cdot v|$ the sum of exit indicators tends to $\one_{\{s<|u\cdot v|\}}$. Both exits vanish for $s>(R/m)|v|$ wherever $\theta_\omega>0$. On this fixed strip the test converges strongly in $L^2$. Pair it with $W_\omega$ and use dominated convergence for the continuous comparison field on $N$, with its own radial coordinates. Thus
+\begin{equation}\label{eq:tails}
+ \int_{\partial M}\int_0^{|v\cdot\nu(p)|} W(p,s)\dd s\dd S(p)
+ =\int_{\partial N}|v\cdot\nu_N(q)|q\dd\HH^d(q).
+\end{equation}
+
+On $\Sp\times(0,\infty)$, working first on finite strips $0<s<T$, take the difference of the images of $W\dd S\dd s$ and $q\dd\HH^d(q)\dd s$ by the respective normal maps retaining $s$. Symmetrize in the normal and call the resulting locally finite vector Radon measure $\lambda$. Its variation on $s<T$ is $O(T)$ by Cauchy--Schwarz. Push it forward by $(u,s)\mapsto u/s$ to the punctured space, obtaining an even locally finite vector Radon measure $\gamma$ with $|\gamma|(\{|x|>t\})=O(1/t)$. By \eref{eq:tails} and scaling $v$, all its signed tails $\gamma\{|\xi\cdot x|>a\}$ vanish for $a>0$.
+
+Componentwise, $\min(1,|x|^2)$ is integrable against $|\gamma|$ by the tail bound. The image under $|\xi\cdot x|$ restricted to positive values vanishes on each interval bounded away from zero. Truncation then gives $\int(\cos(\xi\cdot x)-1)\dd\gamma=0$. A centred second difference in $\xi$ shows that the finite even measure $(1-\cos(b\cdot x))\gamma$ has zero Fourier transform for every $b$. Fourier uniqueness and a countable choice $b\in\mathbb Q^n$ imply $\gamma=0$ off the origin. The change of variables is bijective there with continuous inverse. Hence $\lambda=0$, giving \eref{eq:even} by the even test $k(s)F(u)$. Exponential tails are integrable by the strip bounds.
+\end{proof}
+
+\section{Identification of the normal averages}\label{sec:local}
+We extend the comparison in \cite[Lemma 4.6]{L} by normalizing linear forms on each cap. The key estimate is uniform in the number of supporting planes used to partition the body.
+
+Choose $\chi\in C_c^\infty((0,\infty))$, nonnegative with integral one and support in $[\alpha_0,\alpha_1]$, $\alpha_0>0$. All $\rho$-integrals below run over $(0,\infty)$ unless specified. Define
+\begin{align*}
+ k(s)&=\int\chi(\rho)\rho e^{-\rho s}\dd\rho,&
+ A_{M,\omega}(u)&=\int\chi(\rho)u\cdot D_M(\rho u/\omega)\dd\rho,\\
+ B_\omega(s,u)&=\int\chi(\rho)\rho e^{-\rho s}u\cdot D_M(\rho u/\omega)\dd\rho.
+\end{align*}
+Then $\int_0^\infty k=1$, $|B_\omega|\le R_0 k$ and $\int_0^\infty B_\omega(s,u)\dd s=A_{M,\omega}(u)$.
+For a smooth compactly supported weight $b$ in $(0,\infty)$,
+\begin{equation}\label{eq:parts}
+ \int b(\rho)u\cdot D_M(\rho u/\omega)\dd\rho
+ =-\omega\int b'(\rho)\zeta_M(\rho u/\omega)\dd\rho.
+\end{equation}
+The Lipschitz constant in $u$ is bounded by $R_0\int\rho|b'(\rho)|\dd\rho$. This applies to $A_{M,\omega}$ and, uniformly for bounded $s$, to $B_\omega(s,\cdot)$. Differentiation gives a uniform Lipschitz bound in $s$ as well.
+
+\begin{lem}\label{lem:normal}
+For $\psi\in C(\Sp)$ use the radial coordinates of \eref{eq:density}, with $u=\nu(p)$. Then
+\[
+ I_\omega=\frac1\omega\int_M
+       \psi(u)\big[k(s)u\cdot X(x)-B_\omega(s,u)\big]\dd x
+ \longrightarrow0 .
+\]
+\end{lem}
+
+\begin{proof}
+We first estimate a single cell, uniformly over all finite subdivisions. Fix a compact set $P$ of regular points. The normal varies continuously on $P$ by closedness of the support relation. For $p\in P$, put $u=\nu(p)$, $C=C(u,\omega)$, $t=d_u(x)/\omega$ and
+\[
+ F_u(x)=k(t)u\cdot X(x)-B_\omega(t,u),\qquad
+ a_\xi(x)=\xi\cdot(x-z_0),\qquad \|\xi\|_C=\max_{x\in C}|a_\xi(x)|.
+\]
+We suppress the dependence on $\omega$. The last expression defines a norm since $C$ has interior. By \eref{eq:cap} and cap growth, for each fixed $a>0$,
+\begin{equation}\label{eq:mass}
+ \int_M e^{-at}(1+|X|^2)\dd x\le C_a V(C).
+\end{equation}
+Indeed, the strip $j\le t\le j+1$ costs at most a constant times $e^{-aj}(j+1)^n V(C)$. Since $|F_u|\le C_0 e^{-\alpha_0 t}(1+|X|)$, Cauchy--Schwarz gives
+\begin{equation}\label{eq:testcost}
+ \left|\int_M f F_u\dd x\right|^2
+ \le C_1 V(C)\int_M e^{-\alpha_0 t}|f|^2\dd x .
+\end{equation}
+
+\smallskip\noindent\emph{The polar of the cap.}
+For $\|\xi\|_C\le1$ we have
+\begin{equation}\label{eq:polar}
+ |a_\xi(x)|\le 1+2t \quad (x\in M),\qquad
+ \sup_{p\in P,\ \|\xi\|_C\le1}\omega|\xi|\longrightarrow0 .
+\end{equation}
+For the first inequality evaluate $a_\xi$ at $(x+tp)/(1+t)\in C$ and at $p$. For the second, fix $A>0$. For every unit $e$, put
+\[
+ w=Ae-(1+A\,u\cdot e)b(p).
+\]
+Then $p+\omega w\in C$ for all sufficiently small $\omega$, uniformly in $p,e$. Indeed $u\cdot w=-1$ and $w$ is bounded for fixed $A$. Failure of membership in $M$ along a sequence would give separating unit vectors $v$ with $0\le d_v(p)<\omega v\cdot w$. By compactness and regularity, $|v-u|\to0$, a contradiction. Taking $e=\xi/|\xi|$ for $\xi\ne0$ and subtracting the two values at $p+\omega w$ and $p$ yields
+$A\omega|\xi|\le 2+\omega(1+A)/m$. Let $\omega\downarrow0$, then $A\to\infty$.
+
+\smallskip\noindent\emph{Exponential tests.}
+Let $B_\omega^\xi$ be $B_\omega$ with $D_M$ evaluated at $\rho u/\omega+\xi$. Fubini and the exponential mean identity \eref{eq:D} give
+\[
+ \int_M e^{a_\xi(x)}F_u(x)\dd x
+ =\int_M e^{a_\xi(x)}\big[B_\omega^\xi(t,u)-B_\omega(t,u)\big]\dd x .
+\]
+In fact $e^{a_\xi(x)-\rho t}$ is a constant multiple of $e^{(\xi+\rho u/\omega)\cdot x}$. Applying \eref{eq:parts} to the two rays with weight $\chi(\rho)\rho e^{-\rho t}$ and using $|\nabla\zeta_M|\le R_0$ bounds the bracket by
+$C_2\omega|\xi|(1+t)e^{-\alpha_0t}$. By \eref{eq:mass} and \eref{eq:polar}, for $0<d_0<\alpha_0/4$ this proves
+\begin{equation}\label{eq:exptest}
+ \sup_{p\in P,\ \|\xi\|_C\le d_0}
+ \frac1{V(C)}\left|\int_M e^{a_\xi} F_u\dd x\right|\longrightarrow0 .
+\end{equation}
+
+\smallskip\noindent\emph{Products of continuous functions.}
+For any $a>0$, finite real linear combinations of $e^{\lambda y}$, $|\lambda|<a$, approximate every bounded continuous real $g$ on $\R$ in the norm
+$\sup_y e^{-2a|y|}|g(y)|$. To see this, the map
+\[
+ z\longmapsto \big(y\mapsto e^{-2a|y|+zy}\big)
+\]
+is holomorphic on $|\Re z|<a$ with values in bounded continuous complex functions with the supremum norm. The exponential tail bounds the difference quotients uniformly on compact substrips. Modulo the closed complex span of the values on $(-a,a)$ this map vanishes by the identity theorem. Hence every weighted imaginary exponential belongs to that span. To approximate $g$ on $[-R',R']$, put $q=\pi/(2R')$ and approximate $g(\arcsin(y)/q)$ uniformly on $[-1,1]$ by a polynomial $Q$. Then $Q(\sin(qy))$ is a trigonometric polynomial, bounded on the whole line by $\|g\|_\infty$ plus the approximation error. Choose $R'$ large to control the weighted tail and take real parts.
+
+Fix $g$ with $|g|\le1$. For any fixed $k_0$, \eref{eq:exptest} continues to hold with the extra factor $\prod_{i=1}^{k_0}g(a_{\xi_i})$, uniformly for $\|\xi_i\|_C\le1$, with a possibly smaller positive radius for $\xi$. Indeed, if the current radius is $d'$, take $2a\le d'$ and $24a\le\alpha_0$. Retain radius $a$ and replace the next factor by an exponential sum with weighted error $\varepsilon$. Each new frequency $\xi+\lambda\xi_i$ has norm at most $2a$. The pointwise test error is bounded by $\varepsilon e^{3a(1+2t)}$ by \eref{eq:polar}. Its integral against $F_u$ costs $O(\varepsilon V(C))$ by \eref{eq:testcost} and \eref{eq:mass}. Taking the scale limit before $\varepsilon\downarrow0$ proves the induction.
+
+\smallskip\noindent\emph{Cells with arbitrarily many faces.}
+Let $E$ be given by finitely many inequalities $a_v\ge0$ with $v\ne0$. Choices on the bounding hyperplanes are immaterial. We claim, uniformly over these cells and $p\in P$,
+\begin{equation}\label{eq:uniform}
+ \left|\int_{E\cap M} F_u\dd x\right|=o(V(C)).
+\end{equation}
+Fix $T\ge1$ and put $C_T=C(u,T\omega)$. Normalize each $v$ to have $\|v\|_{C_T}=1$. From this family take a $\delta$-net in that norm, of size at most $(1+2/\delta)^n$. Indeed the open balls of radius $\delta/2$ about a maximal separated subfamily are disjoint in the ball of radius $1+\delta/2$. Multiply the functions $g(a_v)$ over the net, where $g$ is zero up to $\delta$, one from $2\delta$ onwards, and linear in between. On $C_T$ this product vanishes off the cell and equals one wherever all the original forms are at least $2\delta$. Each selected $v$ has $\|v\|_C\le1$.
+
+Here is a volume bound independent of the number of faces. Put $U=C_T\cap E$, using closed inequalities, and suppose $U$ has interior, the other case being null. For $0<\ell<1$ set $r=\ell/(4(n+1))$ and $2\delta=\ell r$. If every form at the centroid of $U$ is at least $r$, shrinking $U$ about its centroid by $1-\ell$ puts it in the region where every form is at least $2\delta$. Otherwise a form satisfies $0\le a_v\le(n+1)r=\ell/4$ on $U$ by the centroid argument in \eref{eq:packing}. Choose the sign of $a_v$ so that the resulting form $a$ attains $1$ at $y\in C_T$. Shrinking $C_T\cap\{a\ge-\ell/4\}$ about $y$ by $1-\ell$ places it in $\{a>\ell/4\}$. In either case the exceptional volume is bounded by
+\[
+ \big(1-(1-\ell)^n\big)V(C_T).
+\]
+Outside $C_T$ the weighted squared discrepancy is at most $e^{-\alpha_0T/2}\int_M e^{-\alpha_0t/2}\dd x$. Thus by \eref{eq:testcost}, cap growth and \eref{eq:mass} we first choose $T$ large, then $\ell$ small. The product estimate with $\xi=0$ applies to the resulting fixed bound on the number of factors. This proves \eref{eq:uniform}.
+
+\smallskip\noindent\emph{Summation and the true normal.}
+For $0<\varepsilon<1$ apply \eref{eq:packing} to caps of depth $\varepsilon\omega$ with normals from $\nu(P)$. Among the selected directions choose $v=v(x)$ minimizing $d_v(x)/H_v$, breaking ties by an ordering. Each cell has the preceding form since $d_v(x)/H_v=1-a_{v/H_v}(x)$. The minimizer is constant along each ray from $z_0$. Cap growth gives $\sum_v V(C(v,\omega))=O(\varepsilon^{1-n}\omega)$. Hence for fixed $P,\varepsilon$, \eref{eq:uniform} implies
+\[
+ J_\omega=\omega^{-1}\int_M\psi(v(x)) F_{v(x)}(x)\dd x\longrightarrow0 .
+\]
+
+From any sequence tending to zero choose a subsequence $\omega_j$ with $|J_{\omega_j}|\le1/j$ for the choices $\varepsilon=1/j$ and nonempty compact regular patches $P_j$ missing area at most $2^{-j}$, $j\ge2$. Almost every $p$ belongs to all sufficiently late patches. On its ray the covering gives $d_v(p)\le (R/m)c\omega_j/j$. By uniqueness of the normal, $v\to u=\nu(p)$. For fixed $s>0$ we have, eventually,
+\[
+ t_*=\frac{d_v(x)}{\omega_j}=\lambda\frac{d_v(p)}{\omega_j}+s\frac{H_v}{H_u}
+ \longrightarrow s,\qquad t_*\ge(m/R)s .
+\]
+The lower bound holds everywhere on the active parts of the rays. Off the active part of the ray the volume factor vanishes, so we may replace $t_*$ there by $\max(t_*,(m/R)s)$. The difference of the two vector tests $k(t_*)\psi(v)v$ and $k(s)\psi(u)u$ tends to zero and is dominated by a constant times $k((m/R)s)$. The same conclusion holds for the two scalar terms with $B_{\omega_j}$ by \eref{eq:parts}. Use \eref{eq:density} and dominated convergence for the scalar terms. For the vector terms use weighted Cauchy--Schwarz, since \eref{eq:layer} gives
+\[
+ \sup_{\omega>0}\frac1\omega\int_M k((m/R)s)|X(x)|^2\dd x<\infty .
+\]
+Indeed $\delta(x)\le\omega s$ and $k$ decays exponentially. Thus $I_{\omega_j}-J_{\omega_j}\to0$. Every sequence admits such a subsequence, proving the lemma.
+\end{proof}
+
+\section{From the boundary to common supporting points}\label{sec:end}
+We finish Proposition~\ref{pr:contact} by the sign argument of \cite[Theorem 4.8 and the derivation of (5.4)]{L}. From any sequence $\omega\downarrow0$, pass to a common subsequence along which $W_\omega$ converges weakly on strips for both bodies and the two $A_{M,\omega}$ converge uniformly to $A_M$. This is possible by \eref{eq:parts} and Arzel\`a--Ascoli.
+
+For odd continuous $\psi$ on $\Sp$, Lemma~\ref{lem:normal} and \eref{eq:density} give
+\begin{equation}\label{eq:odd}
+ \int_{\Sp}\psi A_M\dd S_M
+ =\int_{\partial M}\int_0^\infty k(s)\psi(\nu(p))\nu(p)\cdot W(p,s)\dd s\dd S(p)
+ =\int_{\Sp}\psi h_N\dd S_N .
+\end{equation}
+For the first equality, replacing $\theta_\omega$ by $1$ in the $B_\omega$ term costs $o(1)$ on finite strips since $|B_\omega|\le R_0 k$. All tails are uniformly small by exponential decay and the strip bounds. For the second equality use Lemma~\ref{lem:even} with the even function $F(u)=\psi(u)u$, and $\nu_N(q)\cdot q=h_N(\nu_N(q))$.
+
+For each $u$, $\omega\log Z_M(\rho u/\omega)\to\rho h_M(u)$ uniformly on the support of $\chi$. To see this, bound the integral above by $V(M)e^{\rho h_M(u)/\omega}$ and below by the contribution of any fixed positive-depth cap at $u$, then reduce its depth to zero. Integrate \eref{eq:common} at $\rho u/\omega$ against $-\omega\chi'(\rho)\dd\rho$ and use \eref{eq:parts}. The result is that $A_K-h_L=A_L-h_K$ is even. Since $h_K^e=h_L^e>0$, there is a common even Lipschitz function $\tau$ with
+\[
+ A_M=h_N^o+\tau h_N^e,\qquad |\tau|\le1.
+\]
+The bound follows from $-h_N(-u)\le A_{M,\omega}(u)\le h_N(u)$ by \eref{eq:D}. Taking odd parts in \eref{eq:odd} and using $S_M^e=S_N^e$ gives $h_N^e(\tau S_M^o-S_N^o)=0$. Both orderings yield
+\[
+ S_L^o=\tau S_K^o,\qquad S_K^o=\tau^2 S_K^o.
+\]
+Continuity implies $\tau^2=1$ on $U=\supp |S_K^o|$. Any two subsequential choices agree $|S_K^o|$-almost everywhere by the first identity, hence everywhere on $U$. The full family $A_{M,\omega}$ therefore converges uniformly on $U$ to the displayed expression as $\omega\downarrow0$.
+
+Finally take $u\in U_+$, $v\in U_-$. Put
+\[
+ f(t)=\int\frac{\chi(\rho)}{\rho}
+       \big[\zeta_M(t\rho u)-\zeta_M(-t\rho v)\big]\dd\rho.
+\]
+By \eref{eq:D}, integration along the segment between the two arguments gives $f(t)\le t h_N(u+v)$ for $t>0$. Differentiation under the integral is justified by the same uniform gradient bound. Since $-v\in U_-$,
+\[
+ f'(t)=A_{M,1/t}(u)-A_{M,1/t}(-v)
+       \longrightarrow h_N(u)+h_N(v).
+\]
+Thus $h_N(u)+h_N(v)\le h_N(u+v)$ by averaging. Subadditivity gives equality, so every maximizer for $u+v$ maximizes both directions. The classes are even and both orderings were used. This proves \eref{eq:contact}, completing Proposition~\ref{pr:contact} and Theorem~\ref{th:main}.
+
+\subsection{Relation to the Lean formalization}
+\paragraph{Factorization on lines.}
+Lean splits the zeros on each line by the lesser order and the excess for $K$. Hadamard's theorem and differentiation at zero give both identities in \eref{eq:factor}. The subresultant argument of Appendix~\ref{app:gcd} constructs a monic polynomial for the common orders in each disk outside an analytic exceptional set and extends its coefficients across that set. On overlaps, counts in small circles around individual roots are locally constant and agree at nearby generic parameters. Baire's theorem and real-slice uniqueness give the required density.
+
+The corrected traces give continuous moments harmonic along holomorphic disks. For fixed $t\ne0$, intersecting the good sets for $v$ and $tv$ gives homogeneity on a dense set, hence everywhere by continuity. The harmonic product argument yields analyticity, so each moment is a homogeneous polynomial. Absolute convergence permits summing logarithms on individual lines. Formal exponentiation gives the first factor, and subtraction from the logarithm of the centred transform of $K$ gives the logarithmic coefficients of the second. Finite reflections give uniform growth on real lines. Lean applies Cauchy's estimate, extends the bounds to complex directions and sums both series locally uniformly. Taylor expansion recovers the generic restrictions, and continuity gives the identities everywhere.
+
+\paragraph{Localization from a common support bound.}
+For the formal argument it suffices to have the factorizations on real frequencies, the Hermitian factors of Section~2 and real $L^2$ inverses of all real-frequency shifts supported in a single auxiliary convex body $C\supset K\cup L$. At shift zero take the corresponding indicator. Appendix~\ref{app:pw} supplies $C$ by Gaussian regularization in frequency $2\pi\xi$. The entire factors give holomorphy on complex lines and $C^1$ regularity on the imaginary axis. Restricting to the line $2\pi\xi+z\eta$ and evaluating at $z=i$ gives the tilted Fourier identities by analytic continuation. At zero frequency the factor product is $Z_M(\eta)>0$, so continuity and normalization give positive factors there.
+
+Plancherel first gives \eref{eq:weight} with both integrals over $C$. For fixed $w$, $t\ge0$ and $v\in\R^n$,
+\[
+ \int_C e^{2tv\cdot x}p_w^2\dd x
+ \le e^{2h_C(w)}\int_C q_{tv}^2\dd y
+ =e^{2h_C(w)}Z_M(2tv).
+\]
+Thus the integral of $p_w^2$ over $C\cap\{v\cdot x>h_M(v)+\delta\}$ is at most $e^{2h_C(w)-2t\delta}V(M)$ for every $\delta>0$. Letting $t\to\infty$ and using a countable subcover of $M^c$ proves support in $M$ up to null sets. Interchange the bodies for $q$.
+
+\paragraph{Gradient and boundary tests.}
+Put $H=\exp(th_N(v))$. The localized identity gives $\int_M e^{\eta\cdot x}p_{tv}^2\dd x\le H^2Z_M(\eta)$. Integrating $2Hp_{tv}\le p_{tv}^2+H^2$ yields $P_{tv}(i\eta)\le H Z_M(\eta)$, with equality at $t=0$. The right derivative of the logarithm at zero gives $v\cdot\nabla\zeta_M(\eta)\le h_N(v)$ for every $v$.
+
+Lean also constructs the fields of \eref{eq:D}. For each coordinate the identity for $\|p_{sv}-p_0\|_2^2$ yields a bounded sequence of difference quotients. A weak limit tested against all exponentials gives that coordinate of the gradient after division by $Z_M$. The sequences can depend on the coordinate. This suffices for \eref{eq:D}.
+
+\paragraph{Energy and exits.}
+Lean needs only a finite constant in \eref{eq:energy}. Add the two squared increments at opposite shifts, weighted by $e^{\eta\cdot x}$. Since $\Phi(s)+\Phi(-s)\ge2Z_M(\eta)$, \eref{eq:weight} gives
+\[
+ \int_M e^{\eta\cdot x}(p_{sv}-1)^2\dd x
+ \le\int_N (e^{sv\cdot y}-e^{-sv\cdot y})^2q_{\eta/2}^2\dd y.
+\]
+For small $s>0$ the right side is at most $C_v s^2 Z_M(\eta)$, uniformly in $\eta$. For a coordinate direction, test the weak limit against $e^{\eta\cdot x}X_i(x)$ and use $2X_i f-X_i^2\le f^2$ with $f=(p_{sv}-1)/s$. Sum over the coordinates. This proof uses only first derivatives.
+
+For \eref{eq:exit}, expand $\|T_ap_{sv}\|_2^2$ about $p_0$. The quadratic remainder is bounded by $4\|p_{sv}-p_0\|_2^2=O(s^2)$. The same holds for the exponential on $N$. After division by $s$ the linear terms converge by weak convergence on $M$ and dominated convergence on $N$.
+
+\paragraph{Caps and layers.}
+One contraction suffices for \eref{eq:cap}. Write $I(s)=\int_M e^{-s d_u(x)}\dd x$. Contracting about a support point by $1/2$ gives $I(s)\le2^n I(2s)$. For $st=(n+1)\log 2$,
+\[
+ I(2s)\le V(C(u,t))+e^{-st}I(s)\le V(C(u,t))+\tfrac12 I(2s).
+\]
+On $C(u,t)$ the integrand of $I(2s)$ is at least $e^{-2st}$. Combining these inequalities with the weighted bound proves the cap estimate. In the formal packing argument one can also use a single contraction about $x\in C$ to give $d_v(x)\le 2^{n+1}d_v(z)$ at the centroid $z$ of $C$. The larger covering constant suffices. A finite subcover at twice the depth and disjoint half-size copies give \eref{eq:layer} on the set where some supporting plane has deficit at most $t$. Its volume is $O(t)$ by contraction about the centre of an inscribed ball.
+
+At a centred radial point $q=\rho(u)u$ of normal $v$, the spherical density is $\rho^{n-1}/(u\cdot v)$. Lean identifies its images under the point and normal maps with Hausdorff measure and \href{https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Geometry/Convex}{PaperLib}'s area measure. Translating back recovers the original point. From \eref{eq:density} and \eref{eq:layer}, Lean deduces $\int_{s<T}|W_\omega|^2\dd S\dd s\le CT$. Mean-square convergence of the exit tests gives in both orders
+\[
+ \lim_{\omega\downarrow0}\int_{\partial M}\int_0^{|v\cdot\nu(p)|}
+ W_\omega(p,s)\dd s\dd S(p)=\int_{\partial N}|v\cdot\nu_N(q)|q\dd\HH^d(q).
+\]
+Lean also constructs the densities used in extraction. Write $w(s)=\int_0^1 r e^{-rs}\dd r$. This decreasing function has mass one. By layer cake the strip bound gives $\int w|W_\omega|^2\dd S\dd s=O(1)$. Use $w(W_{\omega,i})^\pm/2$ in $L^2(\dd S\dd s/w)$. The factor $1/2$ compensates for adding the reflection. The normal map is applied only after weak extraction.
+
+For $0\le b\le1$ a smooth bump centred at $1/2$ of outer radius less than $1/2$, the kernel $k_b(s)=\int_0^1 b(r)r e^{-rs}\dd r$ is bounded by $w(s)$. For odd continuous $\psi$, inversion identifies the ray integral with test $k_b(s)\psi(u)u$ in the limit. Lean also bounds the comparison term by $Ck_b$ and removes $\theta_\omega$ by dominated convergence. The normal comparison in Section~4 therefore gives
+\[
+ \lim_{t\to\infty}\int_{\Sp}\psi(u)\int_0^1 b(r)\,u\cdot D_M(tru)\dd r\dd S_M(u)
+ =\left(\int_0^1 b(r)\dd r\right)\int_{\Sp}\psi h_N\dd S_N .
+\]
+The ray integral has a full limit because every sequence admits a subsequence with the same limit.
+
+Choose $b=1$ on $[\delta,1-\delta]$. Removing the cutoff costs at most $2\delta R_0$ in the inner integral. Integrating gives $U_{M,t}(u)=[\zeta_M(tu)-\zeta_M(0)]/t$. Recentring subtracts $c\cdot u$ from both $U_{M,t}$ and $h_N$. The correction times $\psi$ is even, so its integrals agree. The common Lipschitz bound yields a uniformly convergent subsequence of $U_{L,t}$. The Laplace estimate and \eref{eq:common} give pointwise convergence of $U_{K,t}$ on that subsequence with the same even correction.
+
+\paragraph{Scope of verification.}
+Theorem~\ref{th:main} is formalized in Lean 4.36. The proof of the normal comparison uses a fixed enlargement constant $4\cdot 2^n$ in \eref{eq:packing} and the centroid bound $2\cdot 2^n$ in the cell estimate. Both suffice. In the namespace \texttt{Matheron}, the declaration \texttt{Surface.uniqueness} uses only the dimension, the two body conditions, equality of covariograms and the diameter bound. The declaration \texttt{Ambiguous.diameter\_gt} gives the strict inequality. A linear isometry identifies the product examples with bodies in $\R^n$, and \texttt{sharp\_infimum} proves the infimum and its non-attainment. Lean also verifies the rectangle in support coordinates and the ellipsoid criterion. It proves uniqueness without a diameter bound if the first body is strictly convex or if every boundary point admits just one supporting unit normal. The proof in Lean uses odd test identities directly, so it does not require the full signed-measure statement of Proposition~\ref{pr:contact}. The manuscript and the formalization were developed with AI assistance and have had no independent human peer review.
+
+\input{factor-section.tex}
+
+\clearpage
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{AB} G. Averkov and G. Bianchi, \emph{Confirmation of Matheron's conjecture on the covariogram of a planar convex body}, J. Eur. Math. Soc. \textbf{11} (2009), 1187--1202. \href{https://doi.org/10.4171/JEMS/179}{doi:10.4171/JEMS/179}.
+\bibitem{Bi} G. Bianchi, \emph{Matheron's conjecture for the covariogram problem}, J. London Math. Soc. (2) \textbf{71} (2005), 203--220. \href{https://doi.org/10.1112/S0024610704006039}{doi:10.1112/S0024610704006039}.
+\bibitem{Chen} S. Chen, \emph{Solutions to Bianchi's covariogram problem and Kobayashi's Fourier zero-set problem for $C^2_+$ convex bodies}, \href{https://hexagonmath.org/pdf/2611.00679v2}{Hexagon 2611.00679v2}, 2026.
+\bibitem{Dem} J.-P. Demailly, \emph{Complex Analytic and Differential Geometry}, Institut Fourier, 2012. \href{https://people.math.harvard.edu/~demarco/Math274/Demailly_ComplexAnalyticDiffGeom.pdf}{Chapter II}, in particular (2.1) and (2.10).
+\bibitem{EG} L. C. Evans and R. F. Gariepy, \emph{Measure Theory and Fine Properties of Functions}, revised ed., CRC Press, 2015.
+\bibitem{Gar} R. J. Gardner, \emph{Geometric Tomography}, 2nd ed., Cambridge University Press, 2006.
+\bibitem{Hor} L. H\"ormander, \emph{The Analysis of Linear Partial Differential Operators I}, 2nd ed., Springer, 1990.
+\bibitem{KP} K. Kurdyka and L. P\u aunescu, \emph{Hyperbolic polynomials and multiparameter real analytic perturbation theory}, \href{https://arxiv.org/abs/math/0602538}{arXiv:math/0602538}, 2006.
+\bibitem{Lev} B. Ya. Levin, \emph{Lectures on Entire Functions}, Translations of Mathematical Monographs \textbf{150}, American Mathematical Society, 1996.
+\bibitem{L} Y. Liu, X. Lu, Q. Sun and K. Yang, \emph{A solution to the covariogram problem in $\R^3$}, \href{https://arxiv.org/abs/2612.06120v1}{arXiv:2612.06120v1}, 3 December 2026. See Lemma 3.1(i)--(ii), Sections 3--4 and equation (5.4).
+\bibitem{Ue} T. Ueda, \emph{Analytic families of entire functions of finite order}, J. Math. Kyoto Univ. \textbf{25} (1985), 255--267. \href{https://doi.org/10.1215/kjm/1250521108}{doi:10.1215/kjm/1250521108}.
+\bibitem{Sch} R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}
+\endgroup
+\end{document}
