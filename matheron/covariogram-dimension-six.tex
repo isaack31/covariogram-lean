@@ -1,0 +1,583 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern,microtype,geometry,fancyhdr,xcolor}
+\usepackage[unicode]{hyperref}
+\geometry{left=32mm,right=32mm,top=27mm,bottom=27mm,headheight=15pt,headsep=13pt}
+\definecolor{ink}{HTML}{183C50}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdftitle={A Complete Classification of Covariogram Ambiguities for Convex Bodies in ℝ⁶},
+pdfauthor={Emile BUNEL HORRIERE},
+pdfsubject={Matheron's covariogram problem in dimension six},
+pdfkeywords={convex bodies, covariogram, geometric tomography, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape E. Bunel Horriere}
+\fancyhead[R]{\small\itshape Covariogram ambiguities in dimension six}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.07}
+\setlength{\parskip}{1.2pt}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\,d}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\src}[2]{\href{https://github.com/isaack31/covariogram-lean/blob/v2.0.0/matheron/paperlib/#1.lean}{\texttt{#2}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries A Complete Classification of Covariogram\\[4pt]
+Ambiguities for Convex Bodies in $\R^6$\par}
+\vspace{11pt}
+{\large Emile Bunel Horriere\par}
+\vspace{5pt}
+{\small 21 December 2026}
+\end{center}
+
+\begin{abstract}
+We classify all pairs of convex bodies in six-dimensional Euclidean space
+with equal covariograms. Beyond translations and point reflections, the only
+possibility is a product in which one factor has been reflected. The factors
+have dimensions $2+4$ or $3+3$, and neither has a centre of symmetry.
+No boundary regularity is required. The proof reduces the problem to two
+four-dimensional summands sharing a plane. On each planar quotient a
+decomposition of the length measure supplies the required polynomial
+dependence of a Fourier--Laplace factor. A separate proof in Lean~4
+uses a criterion for the zeros of entire functions associated with polygons.
+\end{abstract}
+
+\section{The classification}
+
+A convex body is a compact convex set with nonempty interior. The
+\emph{covariogram} of a convex body $K\subset\R^n$ is
+\[
+ g_K(x)=\vol_n\bigl(K\cap(K+x)\bigr),\qquad x\in\R^n.
+\]
+Write $K\sim L$ if $L=K+a$ or $L=-K+a$ for some $a\in\R^n$.
+Call $(K,L)$ an \emph{ambiguous pair} if $g_K=g_L$ and $K\not\sim L$.
+
+\begin{thm}\label{main}
+Let $K,L$ be convex bodies in $\R^6$. They are an ambiguous pair if and
+only if there exist $p\in\{2,3\}$, convex bodies $C\subset\R^p$ and
+$D\subset\R^{6-p}$, neither centrally symmetric, a linear isomorphism
+$T\colon\R^6\to\R^p\times\R^{6-p}$ and vectors $s,t$ in its target such that
+\[
+ TK-s=C\times D,\qquad
+ TL-t\in\{C\times(-D),\,(-C)\times D\}.
+\]
+\end{thm}
+
+The same map $T$ acts on both bodies. In the original space the factor
+directions need only be complementary. The statement covers polytopes,
+smooth bodies and arbitrary mixtures of flat and curved boundary.
+
+Matheron asked whether $g_K$ determines $K$ up to $\sim$. Bianchi
+constructed product counterexamples in every dimension at least
+four \cite{Bi}. Here we prove that these exhaust the possibilities
+in dimension six. We give a focused proof of Corollary~59 of \cite{D}, citing
+the analytic estimates and the planar rigidity theorem from that work.
+Section~\ref{formal} explains the different last step of the formal proof.
+
+\newpage
+\section{Products and the converse implication}\label{products}
+
+We write $A+B$ for a Minkowski sum, $A-B=A+(-B)$, and
+$P_A=\lin(A-A)$. A pair is \emph{direct} if, after translating its
+members separately, it has the form $A+B,A-B$ with $P_A$ and $P_B$
+complementary. Here $A$ and $B$ are nonempty compact convex sets.
+They have interior relative to their affine hulls. Translating $A$ and $B$
+into their direction spaces merely changes the two translations.
+
+\begin{lem}\label{prod}
+A direct pair of convex bodies is ambiguous exactly when both factors
+lack a centre of symmetry. In dimension six every such pair has the
+form in Theorem~\ref{main}.
+\end{lem}
+\begin{proof}
+The addition map from $P_A\times P_B$ onto the ambient space is a
+linear isomorphism. For any invertible real linear map $T$,
+\[
+ g_{TK}(x)=|\det T|\,g_K(T^{-1}x).
+\]
+It therefore suffices to work in product coordinates. Fubini's theorem
+and the evenness of a covariogram give
+\[
+ g_{A\times B}(x,y)=g_A(x)g_B(y)=g_{A\times(-B)}(x,y).
+\]
+If $A\times(-B)$ is a translate of $A\times B$, projection onto the
+second factor shows that $-B$ is a translate of $B$. If it is a translate
+of $(-A)\times(-B)$, the first projection gives the same conclusion
+for $A$. Conversely either centre gives the corresponding equivalence.
+
+A point or an interval has a centre. Both dimensions are thus at least
+two for an ambiguous pair. Their sum is six. Place the smaller one first,
+allowing the reflected factor to occupy either position.
+\end{proof}
+
+For example, take $C$ to be a triangle and
+$D=\{y\in\R^4:\|y\|\le1,\ y_1\ge-1/2\}$. The two supporting faces of $D$
+normal to the first coordinate direction are a three-dimensional ball
+and a point. Hence $D$ has no centre. The two products in the first
+alternative of Theorem~\ref{main} give a nonpolytopal example. Two
+tetrahedra give the $3+3$ case.
+
+\begin{cor}\label{boundary}
+If some boundary point of a convex body $K\subset\R^6$ belongs to no
+proper exposed face of dimension at least two, its covariogram determines $K$
+up to translation and point reflection.
+\end{cor}
+\begin{proof}
+Assume Theorem~\ref{main}. At a boundary point $(c,d)$ of an ambiguous
+product at least one coordinate lies on the boundary of its factor.
+If $c\in\partial C$, take a nonzero supporting functional $u$ at $c$.
+The face exposed by $(u,0)$ contains $\{c\}\times D$ and hence has
+dimension at least two. Interchange the factors in the other case.
+Invertible affine maps preserve proper exposed faces and their dimensions.
+\end{proof}
+
+\newpage
+\section{From the covariogram to two summands}\label{growth}
+
+We prove necessity. Fix an ambiguous pair $(K,L)$ in $\R^6$. For a compact
+convex set $M$ put $h_M(u)=\max_{x\in M}u\cdot x$ and let $F_M(u)$ denote
+its maximizing face. For a body in a fixed Euclidean space set
+\[
+ Z_M(z)=\int_M e^{z\cdot x}\dd x,
+\]
+with the complex bilinear pairing. Fubini gives
+$\int e^{z\cdot x}g_M(x)\dd x=Z_M(z)Z_M(-z)$.
+
+\paragraph{One factorization.}
+By Liu, Lu, Sun and Yang \cite[Lemma~3.1(i)]{L}, in the Laplace convention
+we may choose entire functions $f,g$ of finite exponential type, positive
+on the real space, with $f(0)=1$, such that
+\begin{equation}\label{fac}
+ Z_K(z)=f(z)g(z),\qquad Z_L(z)=f(z)g(-z).
+\end{equation}
+See also \cite[Appendix~A]{W}. We specify how the factors determine the
+summands, since the argument below needs this particular choice.
+
+For $F=f,g$ and $N\ge 1$ let $t_{N,j}=\exp(N+j/N)$ and form the real functions
+\[
+ H_N^F(u)=\frac{1}{N^2}\sum_{j=0}^{N^2-1}
+ \frac{\log F(t_{N,j}u)-\log F(0)}{t_{N,j}}.
+\]
+The estimates of \cite[\S\S3--4, Lemma~5]{D} give a common subsequence
+along which the two functions converge locally uniformly to support
+functions $a=h_A$ and $b=h_B$ of nonempty compact convex sets. Convexity
+of these limits is the substantive part of the cited lemma. Taking the
+Laplace limits of \eqref{fac} gives
+\[
+ h_K(u)=a(u)+b(u),\qquad h_L(u)=a(u)+b(-u).
+\]
+Indeed $t^{-1}\log Z_M(tu)\to h_M(u)$ by integrating on arbitrarily thin
+caps of positive volume. All the sampled scales tend to infinity uniformly
+in $j$. Uniqueness of support functions yields
+\begin{equation}\label{split}
+ K=A+B,\qquad L=A-B.
+\end{equation}
+
+\paragraph{Two classes of normals.}
+Let $S_M$ be surface area measure on the sphere and use superscripts
+$e,o$ for the even and odd parts under the antipodal map. Put
+$U=\supp|S_K^o|$ and $m=h_K^o$. We use the boundary comparison of
+\cite[Proposition~2 and \S\S2, 4--5]{W}, in the form of \cite[\S\S2--4]{D}.
+The even parts of $S_K,S_L$ agree and $S_L^o=\tau S_K^o$ on $U$, where
+$\tau$ is even, continuous on $U$ and takes the values $\pm1$.
+Here $S_L^o$ vanishes off $U$. For every continuous odd test function $\psi$,
+\begin{equation}\label{mean}
+ \int\psi(u)\bigl(a(u)-b(u)\bigr)\dd S_K(u)
+ =\int\psi(u)h_L(u)\dd S_L(u).
+\end{equation}
+
+\newpage
+\subsection*{The rank bound}
+
+Write $U_\pm=\{u\in U:\tau(u)=\pm1\}$, $P=P_A$ and $Q=P_B$. For a
+linear subspace $V$, write $\Ann V$ for its annihilator in the dual space.
+
+\begin{lem}\label{ranks}
+We have $U_+\subset\Ann Q$ and $U_-\subset\Ann P$. Both $P$ and $Q$ have
+dimension at most four, and $P+Q=\R^6$.
+\end{lem}
+\begin{proof}
+Since $(a-b)^o=h_L^o$, the contributions from the even measures in
+\eqref{mean} cancel. Odd tests determine an odd signed measure. Hence
+\[
+ (a^e-b^e)S_K^o=(a^e+b^e)\tau S_K^o .
+\]
+The densities are continuous on $U$, so they agree there. On $U_+$
+this gives $2b^e=0$, which means that the width of $B$ vanishes.
+Thus each such functional annihilates $Q$. On $U_-$ one obtains $2a^e=0$.
+
+For every $p\in\R^6$ the two integrals
+\[
+ -2\int_{U_\pm}\bigl(m(u)-p\cdot u\bigr)\dd S_K^o(u)
+\]
+are strictly positive. For the minus class the expression equals
+$\int h_{K-p}\dd(S_L-S_K)$, and for the plus class it equals
+$\int h_{p-K}\dd(S_L-S_{-K})$. Both signs follow from Minkowski's
+first inequality and its equality case \cite{Sch}. In fact $K,L,-K$
+have equal volumes by evaluation at zero, and equality would make $L$
+a translate of $K$ or $-K$. Consequently no linear functional agrees
+with $m$ on either class. On a line the restriction of the odd,
+positively homogeneous function $m$ is linear. Each class must therefore
+span at least two dimensions. The two annihilator inclusions give the
+bounds. Finally $K$ has interior, so \eqref{split} forces $P+Q=\R^6$.
+\end{proof}
+
+Set $r=\dim(P\cap Q)=\dim P+\dim Q-6$. Up to interchanging the
+summands, the complete list is
+\[
+\begin{array}{c|c|l}
+ r &(\dim P,\dim Q)&\text{intersection}\\ \hline
+ 0 &(2,4),\ (3,3)&\text{zero subspace}\\
+ 1 &(3,4)&\text{a line}\\
+ 2 &(4,4)&\text{a plane}.
+\end{array}
+\]
+When $r=0$ Lemma~\ref{prod} applies at once. In the two remaining cases
+we must obtain a direct representation of the \emph{pair}. Its factors
+need not coincide with $A$ and $B$ from \eqref{split}.
+
+\newpage
+\section{A common line}\label{line}
+
+We give an endpoint form of the shared-line argument in \cite[Lemma~8]{D}.
+For $r=1$, translate $A$ and $B$ so that each contains the origin.
+This merely translates $K$ and $L$ separately. Choose coordinates
+$X\oplus Y\oplus W$ with $W=P\cap Q\simeq\R$, $P=X\oplus W$ and $Q=Y\oplus W$.
+Use product Lebesgue measures in these coordinates. For $x$ in the
+projection $D_A$ of $A$ onto $X$, write the fibre as
+$[a_-(x),a_+(x)]$. Define
+\[
+ U_A(\xi,t)=\int_{D_A}e^{\xi\cdot x+t a_+(x)}\dd x,\qquad
+ V_A(\xi,t)=\int_{D_A}e^{\xi\cdot x+t a_-(x)}\dd x.
+\]
+Use the analogous notation for $B$ with variables $(\eta,t)$.
+The upper and lower endpoints are bounded and semicontinuous in
+opposite senses by compactness, so these transforms are entire. For any
+transform $H$, let $H^-$ denote evaluation at the negatives of all its
+arguments. Put $\Delta_A=U_AU_A^--V_AV_A^-$ and define $\Delta_B$
+in the same way.
+
+\begin{lem}\label{endpoints}
+With the above notation one has
+\[
+ -t^2\bigl(Z_{A+B}Z_{A+B}^--Z_{A-B}Z_{A-B}^-\bigr)
+ =\Delta_A(\xi,t)\Delta_B(\eta,t).
+\]
+For our equal-covariogram pair at least one of $\Delta_A,\Delta_B$
+vanishes identically.
+\end{lem}
+\begin{proof}
+At $(x,y)$ the fibre of $A+B$ is the sum of the two intervals. For
+$A-B$ use $(x,-y)$ and subtract the second interval. Integration in
+the shared coordinate, including for a singleton interval, gives
+\[
+ t Z_{A+B}=U_AU_B-V_AV_B,\qquad
+ t Z_{A-B}=U_AV_B^--V_AU_B^- .
+\]
+Multiply each identity by its reflection in frequency. The mixed terms
+in the two products agree. Subtracting the diagonal terms gives the
+displayed factorization. The left side is zero by equality of the
+covariograms. If $\Delta_A(\xi_0,t_0)\ne0$, then for each $\eta$,
+$\Delta_B(\eta,t)$ vanishes near $t_0$ and hence for all $t$.
+\end{proof}
+
+After interchanging $A,B$ if necessary, suppose $\Delta_A=0$.
+This interchange replaces $L$ by $-L$, which preserves both ambiguity
+and directness. The identity still holds if we replace $B$ by any
+triangle $T$ of nonzero area in $W\oplus\R$, using one new coordinate.
+Thus $A+T$ and $A-T$ have equal covariograms. Indeed the transform
+products agree for $t\ne0$, hence everywhere by continuity. Fourier
+uniqueness and continuity of the covariograms give pointwise equality.
+
+\newpage
+\subsection*{Returning from the triangle}
+
+The auxiliary pair has interior in $P\oplus\R$ because its summands
+span that space in directions. A translation between $A+T$ and $A-T$
+would make $T$ centrally symmetric by cancellation of $A$. A point
+reflection between them would centre $A$ by cancellation of $-T$.
+The latter would imply $L\sim K$ in \eqref{split}. Both are impossible.
+
+Now $\dim P+1$ is four or five. By the corresponding classification
+\cite[Theorems~2 and~7]{D} the auxiliary pair is direct. Denote the
+two complementary factor spaces by $E,H$, ordered so that $H$ is
+the reflected factor space, and write $\pi_E,\pi_H$ for the projections.
+
+We claim that any nonempty compact convex summand $S$ of a product
+in $E\oplus H$ splits as $S_E+S_H$, where $S_E=\pi_E S$ and $S_H=\pi_H S$.
+Write the product as $S+V$ with $V$ compact and convex.
+For $x,y\in S$ and $v\in V$,
+mixing the projections of $x+v$ and $y+v$ gives
+\[
+ \pi_E x+\pi_H y+v\in S+V.
+\]
+As this holds for every $v$, comparison of support functions gives
+$\pi_E x+\pi_H y\in S$. The reverse inclusion is automatic. This
+argument is unchanged by a translation of the product.
+
+Apply the claim to $T$ and $A$. If both projections of $T$ were
+nonpoints, their dimensions would both be one and $T$ would be a
+parallelogram. Translate $T$ within its plane so that it contains zero.
+Its plane must then lie in one of $E,H$. It cannot lie in $E$, since
+$A_E+T$ and $A_E-T$ would be translates. Thus $W\subset H$.
+Projecting the pair onto $H$ now makes $A_H-T$ a translate of
+$-A_H-T$. Hence $A_H$ has a centre.
+
+Both projections of $A$ contain zero. Thus $A=A_E+A_H$ gives
+$A_E,A_H\subset A\subset P$. We identify this copy of $P$ with
+its original subspace in $\R^6$. Suppose $e\in P_{A_E}$ has the form
+$e=h+q$ with $h\in P_{A_H}$ and $q\in Q$. Then
+\[
+ q=e-h\in P\cap Q=W\subset H,\qquad e\in E\cap H=\{0\}.
+\]
+This proves the intersection is trivial. The directions span $\R^6$
+because $P_{A_E}+P_{A_H}=P$ and $P+Q=\R^6$. Thus $A_E$ and
+$A_H+B$ have complementary directions in the original space.
+Since $-A_H$ is a translate of $A_H$, the pair \eqref{split} is, up to
+translation,
+\[
+ A_E+(A_H+B),\qquad A_E-(A_H+B).
+\]
+This settles the case $r=1$.
+
+\newpage
+\section{A common plane}\label{plane}
+
+Suppose now that $r=2$. Choose a decomposition $X\oplus Y\oplus W$
+into planes with $P=X\oplus W$, $Q=Y\oplus W$ and $W=P\cap Q$.
+Translate the summands into $P,Q$, respectively. If the translations
+are by $-p,-q$, multiply $f,g$ by $e^{-z\cdot p},e^{-z\cdot q}$
+respectively. This translates $K,L$ by $-p-q,-p+q$ and preserves
+\eqref{fac} with the translated sets. Under the linear change of
+coordinates compose both factors with the dual map and absorb the
+common volume multiplier into $f$, as in \cite{D}. We retain the
+notation $f,g$ for these factors, with dual variables $(\xi,\eta,\zeta)$.
+The value of $f(0)$ may change by this constant.
+
+Let $D_X$ and $D_Y$ be the projections of $A$ onto $X$ and of $B$
+onto $Y$. Both are planar bodies. Neither has a centre. Indeed, in
+the original coordinates $U_+$ annihilates $Q$. On this annihilator
+the odd part of $h_K$ differs from that of the quotient support
+function by a linear form. A centre of $D_X$ would make $m$ linear
+on $U_+$, contradicting Lemma~\ref{ranks}. Use $U_-$ for $D_Y$.
+
+\paragraph{The three inputs.}
+For a planar body $D$ write $S_D$ for the pushforward of boundary
+length by the outer unit normal. Write $\mu^*$ for the antipodal
+image of a measure $\mu$. Thus $S_{-D}=S_D^*$. Let $\sigma_D$ be the
+singular continuous part of $S_D$ relative to angular Lebesgue measure.
+Write $\omega_D$ for the nonatomic part of $(S_D-S_D^*)^+$, with $+$
+denoting the positive part in the Jordan decomposition.
+
+In the selected split just fixed, we use the following implications
+from the short edition of \cite{D}. Polynomial dependence of $g$ on
+$\xi$ means that for some finite $d$,
+\[
+ g(\xi,\eta,\zeta)=\sum_{|\alpha|\le d}c_\alpha(\eta,\zeta)\,\xi^\alpha,
+ \qquad \alpha\in\mathbb N^2,
+\]
+with entire coefficients $c_\alpha$. Define polynomial dependence of
+$f$ on $\eta$ in the same way.
+\begin{enumerate}
+\item If $\sigma_{D_X}=\sigma_{D_X}^*$, then $g$ is polynomial in
+$\xi$ \cite[Theorem~36, p.~52]{D}.
+\item If $\omega_{D_X}\ne0$, then $g$ is polynomial in $\xi$
+\cite[Theorem~56, p.~100]{D}.
+\item If $g$ is polynomial in $\xi$ and $f$ is polynomial in $\eta$,
+then the pair is direct \cite[Theorem~39, p.~63]{D}.
+\end{enumerate}
+The first two implications also hold with $(D_X,g,\xi)$ replaced by
+$(D_Y,f,\eta)$. Both applications use the same factors and the same subsequence
+of Section~\ref{growth}. The construction of the split from \eqref{fac}
+is essential to these implications. Once $A\subset P$ and $B\subset Q$,
+further translations within these subspaces multiply $f$ by an exponential
+independent of $\eta$ and $g$ by one independent of $\xi$. Thus the two
+polynomial conditions are insensitive to the remaining choices of origin.
+
+\newpage
+\subsection*{Exhaustion of the angular measures}
+
+The second input covers even a nonzero singular continuous excess
+carried by a set of zero angular measure. Theorem~56 of \cite{D}
+imposes no finite-energy or doubling hypothesis. To see why this is
+enough, we separate the atoms from the rest of the length measure.
+
+\begin{lem}\label{jordan}
+Let $\mu$ be a finite positive measure on the circle. If the positive
+part of $\mu-\mu^*$ is purely atomic, then the nonatomic part of
+$\mu$ is even. In particular its singular continuous part is even.
+\end{lem}
+\begin{proof}
+Put $\delta=\mu-\mu^*$. Since $\delta^*=-\delta$, uniqueness of the
+Jordan decomposition gives $(\delta^+)^*=\delta^-$. Both parts of
+$\delta$ are therefore supported on a countable set. Decompose
+$\mu=\alpha+\nu$ into its atomic and nonatomic parts. Then
+\[
+ \nu-\nu^*=\delta-(\alpha-\alpha^*)
+\]
+is supported on a countable set. It vanishes on every countable set
+since neither $\nu$ nor $\nu^*$ charges points. Hence $\nu=\nu^*$.
+The antipodal map preserves angular Lebesgue measure. Uniqueness of
+the Lebesgue decomposition of $\nu$ now gives the last assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemma~\ref{prod} proves sufficiency and classifies every direct
+ambiguous pair. Suppose there is an ambiguous pair that is not direct.
+The rank bound and Section~\ref{line} force the common plane of
+Section~\ref{plane}.
+
+By the third input, at least one polynomial dependence fails.
+Suppose first that $g$ is not polynomial in $\xi$. The second input
+forces $\omega_{D_X}=0$. Apply Lemma~\ref{jordan} to $S_{D_X}$.
+It gives $\sigma_{D_X}=\sigma_{D_X}^*$, so the first input makes
+$g$ polynomial in $\xi$, a contradiction. If $f$ is not polynomial in
+$\eta$, use $S_{D_Y}$ instead. The two contradictions exhaust the
+possibilities.
+\end{proof}
+
+\paragraph{Where positive area enters.}
+In the proof of the third input, suppose that the pair is not direct.
+For good directions $u,v$ in the sense of \cite[p.~63]{D}, let $C,T$
+be the sections of $A,B$ over the two unique contact points. Write
+$A_x,B_y\subset W$ for the sections over $x\in D_X,y\in D_Y$, and
+$|\cdot|$ for area in $W$. Take independent averages over the two bases
+with densities proportional to $e^{\lambda u\cdot x}$ and $e^{\mu v\cdot y}$.
+Put $H(\lambda,\mu)=\mathbb E_\lambda^x\mathbb E_\mu^y|A_x+B_y|$.
+Under the two polynomial hypotheses, the proof of Theorem~39
+establishes the two limits in \cite[eq.~(89)]{D}. They are
+\[
+ \lim_{\lambda\to\infty}H(\lambda,0)=\mathbb E_0^y|C+B_y|,
+ \qquad
+ \lim_{\mu\to\infty}H(0,\mu)=\mathbb E_0^x|A_x+T|.
+\]
+Proposition~69 \cite[pp.~107--108]{D} takes these limits as hypotheses
+and proves $|C+T|>0$. Thus the area estimate used in Theorem~39 is
+independent of Corollary~59.
+
+\newpage
+\section{The alternative proof in Lean}\label{formal}
+
+The formal proof \cite{Lean} proves Theorem~\ref{main} by a different
+argument in the common-plane case. The following account identifies
+the main difference. It is not needed for the preceding proof.
+
+The \src{SixAudit}{expanded statement} uses two complementary real
+subspaces of $\R^6$ as the target factors of $T$. Choosing bases identifies
+them with the spaces in Theorem~\ref{main}. Conversely, fixed coordinate
+subspaces of the desired dimensions realize those spaces inside $\R^6$.
+In these identifications the same linear map acts on both bodies.
+The pointwise volume equality uses $y\in K$ and $y-x\in K$, which
+describes precisely $K\cap(K+x)$.
+
+\paragraph{Sections and directions.}
+In a putative failure of directness, \src{RayFrontier}{RayFrontier}
+uses $(K,L)$ to test the growth rate $b$ of $g$ and $(K,-L)$ to
+test the growth rate $a$ of $f$.
+Decomposing one point of $K=A+B$ fixes both origins. The construction
+retains a common subsequence of scales and gives centred symmetric
+planar sections $C_i,T_j$ at selected contacts in both orientations.
+Each sum $S=C_i+T_j$ has interior. Its summands may be points or
+segments.
+
+For a pair of nonpoint sections, the reduction gives a polygon $S$.
+After constant normalization, the two ray families give entire factors
+$F,G$ of $Z_{S+t}$, where $t$ is the sum of the section centres.
+Each factor retains the zeros of its respective family. Choose nonzero
+differences $x\in C_i-C_i$ and $y\in T_j-T_j$. If the real direction
+$w$ satisfies $w\cdot x\ne0$ and $w\cdot y\ne0$, both widths are
+positive. The ray construction then supplies infinitely many complex
+zeros of each of $F(zw),G(zw)$ as functions of $z\in\C$.
+
+By \src{PolygonRaysComplete}{polygon\_ray\_test}, for a centrally
+symmetric polygon $S$ other than a parallelogram, every such factorization
+and any prescribed two lines through zero admit a direction outside
+both lines on which one factor has only finitely many zeros. Apply this
+with the two lines $x^\perp,y^\perp$. The contradiction shows that
+$C_i+T_j$ is a parallelogram whenever both sections are nonpoints.
+
+\paragraph{The exceptional hexagon.}
+For an affine image of a regular hexagon, propagation along a side
+normal initially determines a zero-free factor separately on the odd
+and even levels. If these choices differ, the factor free on the odd
+levels has precisely one zero, counted with multiplicity, in the relevant
+disk of radius $\pi$ at level $2j$ for all large $j$. Upon reflection
+to the next normal the zero belongs to the same factor for odd $j$
+and to the other factor for even $j$.
+This contradicts constancy on the even levels of that normal
+(\src{HexConflict}{HexConflict}). The subsequent rotation argument
+includes the opposite direction. Neither factor is assumed even.
+
+\newpage
+\paragraph{Three exclusions.}
+The parallelogram condition combines with the two section laws and
+their comparison bounds, the two crossed uniform expansions, the
+interior alternative and the remaining contact constraints in
+\src{FourPairReduction}{FourPairReduction}. Either one whole family
+consists of points, or the other does, or a fixed rectangle faces two
+segment shapes parallel to its sides in common linear coordinates,
+up to exchange. First variation excludes each all-point family.
+The argument allows individual point sections.
+
+In the rectangle case, two area tests use the same exponential tilt
+on the same base. Near either contact the sum of the tests controls
+a positive multiple of the excess area of one of them. Integration
+and scaling give a strictly positive lower bound for the paired sum,
+whereas each paired test has limit zero. This last contradiction
+is \src{BoxContacts}{no\_last\_boxes}. The
+\href{https://github.com/isaack31/covariogram-lean/blob/v2.0.0/matheron/CLASSIFICATION-AUDIT.md}{proof audit}
+lists the hypotheses at each application.
+
+\paragraph{Verification and scope.}
+Lean~4.36.0 checked both formulations in the namespace \texttt{Matheron}.
+The theorems \texttt{classification\_six} and
+\texttt{classification\_six\_expanded} use only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The formal proof
+certifies the equivalence in Theorem~\ref{main}. The endpoint calculation
+in Section~\ref{line} and the written route through the three inputs
+of Section~\ref{plane} are separate mathematical arguments.
+
+\paragraph{Acknowledgement.}
+The author directed this work with assistance from OpenAI Codex agents
+in research, formalization, writing and cross-checks. The preprint
+awaits independent human review.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{Bi}
+G. Bianchi, \href{https://doi.org/10.1112/S0024610704006039}{Matheron's conjecture for the covariogram problem},
+\emph{J. London Math. Soc.} (2) \textbf{71} (2005), 203--220.
+\bibitem{D}
+E. Bunel Horriere, \href{https://zenodo.org/records/25500912/files/covariogram-classification.pdf}{\emph{Covariogram ambiguity for convex bodies in dimensions at most six}},
+short edition, 109 pp., 21 December 2026, in \cite{Lean}.
+\bibitem{W}
+E. Bunel Horriere, \href{https://zenodo.org/records/25500912/files/covariogram-width.pdf}{\emph{A sharp diameter bound for covariogram ambiguity}},
+18 pp., 12 December 2026, in \cite{Lean}.
+\bibitem{Lean}
+E. Bunel Horriere, \href{https://github.com/isaack31/covariogram-lean/tree/v2.0.0}{\emph{A complete classification of covariogram ambiguities for convex bodies in $\R^6$}},
+preprints and Lean proofs, version 2.0.0, Zenodo, 21 December 2026.
+\href{https://doi.org/10.5281/zenodo.25500912}{doi:10.5281/zenodo.25500912}.
+\bibitem{L}
+Y. Liu, X. Lu, Q. Sun and K. Yang,
+\emph{A solution to the covariogram problem in $\R^3$},
+\href{https://arxiv.org/abs/2612.06120v1}{arXiv:2612.06120v1}, 3 December 2026.
+\bibitem{Sch}
+R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory},
+2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}
+\endgroup
+\end{document}
