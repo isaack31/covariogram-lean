@@ -81,16 +81,22 @@ structure RemainingOverlap (K L P Q : Set E₆) : Prop where
     Function.Injective (z.comp (directions P ⊓ directions Q : Submodule ℝ E₆).subtype) →
     ∀ r s : Base → ℝ, ¬ (Parallel P p z r ∧ Parallel Q q z s)
 
+theorem PlaneOverlap.remaining (u : PlaneOverlap K L P Q) (hK : Body K) (hL : Body L)
+    (eq : covariogram K = covariogram L) (bad : ¬ Equivalent K L) (fail : ¬ ProductPair K L) :
+    RemainingOverlap K L P Q := by
+  have h := u.irreducible hK hL eq bad fail
+  obtain ⟨a,dp,dq,d,ap,aq,_⟩ := h.plane
+  refine ⟨h,h.no_parallel hK hL eq bad,⟨strict_interior a.left.1 a.left.2.1 d h.variesP,
+    strict_interior a.right.1 a.right.2.1 (by rw [inf_comm];exact d) h.variesQ⟩,?_⟩
+  rintro p q z kp kq iz r s ⟨F,G⟩
+  exact fail (productPair_of_parallel_sections hK hL eq bad a dp dq ap aq kp kq iz F G).2
+
 /-- Necessary conditions on a counterexample to the product
 classification. No existence of such a pair is asserted. -/
 theorem remaining_six (hK : Body K) (hL : Body L) (eq : covariogram K = covariogram L)
     (bad : ¬ Equivalent K L) (fail : ¬ ProductPair K L) :
     ∃ P Q, RemainingOverlap K L P Q := by
-  obtain ⟨P,Q,h⟩ := irreducible_six hK hL eq bad fail
-  obtain ⟨a,dp,dq,d,ap,aq,_⟩ := h.plane
-  refine ⟨P,Q,h,h.no_parallel hK hL eq bad,⟨strict_interior a.left.1 a.left.2.1 d h.variesP,
-    strict_interior a.right.1 a.right.2.1 (by rw [inf_comm];exact d) h.variesQ⟩,?_⟩
-  rintro p q z kp kq iz r s ⟨F,G⟩
-  exact fail (productPair_of_parallel_sections hK hL eq bad a dp dq ap aq kp kq iz F G).2
+  obtain ⟨P,Q,u⟩ := six_frontier hK hL eq bad fail
+  exact ⟨P,Q,u.remaining hK hL eq bad fail⟩
 
 end Matheron

@@ -1,28 +1,19 @@
-import LowDimension
+import ZeroContact
+import SixAudit
+import CoefficientLimit
+import HexagonalRanks
+import HexagonSector
+import PhaseLength
+import BoxGrid
+import ContactTilts
+import VertexOffsets
+import CapExclusion
+import RelativeChords
+import RealTube
+import TiltBounds
 import SupportFaces
-import ClassificationFour
-import SummandRank
-import SixFrontier
-import PlaneTransforms
-import BoundaryTest
-import ModeProduct
-import SquareModes
-import RemainingSix
-import SlopePolynomial
-import AngularCover
-import AngularCells
-import TiltExcess
-import CommonFrequency
-import AngularAnchor
-import ChordDensity
-import ContactScales
-import MeanLaw
-import WallTest
 import HomotheticSections
 import TransportObstruction
-import HorizontalSeparation
-import HorizontalLens
-import HorizontalModels
 import LensPolygon
 import LensKernel
 import LensStrip
@@ -35,15 +26,10 @@ import SliceQuadratic
 import SliceRank
 import SliceSummand
 import SliceSegment
-import EdgePolynomial
 import ChordJump
-import EdgePole
-import ChordMass
-import ChordVolume
 import ChordZero
 import EdgeQuadratic
 import HexagonBound
-import ExpSlopes
 import KnotTrace
 import ChordPlateau
 import CornerSigns
@@ -51,16 +37,16 @@ import CornerBranches
 import CornerMixed
 import ArcPair
 import RootSector
-import CosineEscape
 import EndWeights
-import ContactGrid
 import ContactZeros
 import ContactPhase
-import ContactHarmonics
-import TangentProfiles
-import TruncatedKernel
-import BlockCost
-import VerifyAxioms
+import TiltedWidths
+import TwoDescents
+import ChordComparison
+import MixedCoordinates
+import ScaleCurve
+import AxialFactors
+import SmallArea
 
 open MeasureTheory Set Metric Matheron
 
@@ -436,6 +422,318 @@ example {D : Set Base} (k : IsCompact D) (full : (interior D).Nonempty)
     ∃ o : Base, (∀ x, x ∈ D ↔ o+o-x ∈ D) ∧ ∀ x ∈ D, r (o+o-x) = r x := by
   have p : FirstRatio D r := fun l => by simpa [ratio] using h l
   exact p.polygon k b full c nc poly shape
+
+end
+
+-- Geometric estimate for the weighted lower graph in sheared coordinates.
+open Matheron.Contact in
+example {D : Set (ℝ × ℝ)} (k : IsCompact D) (cv : Convex ℝ D)
+    {H h r q : ℝ} (top : (0,0) ∈ D) (ctr : (0,H) ∈ D)
+    (above : ∀ p ∈ D, 0 ≤ p.2) (ph : 0 < h) (deep : 2*h ≤ H)
+    (pr : 0 < r) (small : 2*r ≤ 1) (shear : 4*|q| * r ≤ 1) :
+    (1/8)*min (angularGraphMass D q r) (h/r) ≤ chordWidth D h ∧
+      chordWidth D h ≤ 4*(angularGraphMass D q r + h/r) :=
+  chord_graph_estimate k cv top ctr above ph deep pr small shear
+
+-- Bound on actual disk counts and exact assumptions of the dimension-six reduction.
+section
+open Matheron.Liu
+open scoped Pointwise
+local notation "E₆" => EuclideanSpace ℝ (Fin 6)
+local notation "Dual₆" => (E₆ →L[ℝ] ℂ)
+variable {K L : Set E₆}
+
+example {g : Dual₆ → ℂ} (ht : FiniteType g) (an : AnalyticOnNhd ℂ g univ)
+    {v l r : Dual₆} (nv : g v ≠ 0) (patch : ClearPatch g v l r) :
+    ∃ k : ℕ, ∀ z s, diskCount g v l r z s < (k:ℝ)+1 :=
+  ht.uniform_on_chart an nv patch
+
+example (hK : Body K) (hL : Body L)
+    (localProof : covariogram K = covariogram L → ¬ Equivalent K L →
+      ∀ (a b : C(E₆,ℝ)) (f g : Dual₆ → ℂ) (k : ℕ → ℕ),
+      PlaneOverlap K L (summand a) (summand b) → Surface.SelectedRates hK hL a b →
+      Factorization K L f g → StrictMono k → AxisGrowth f k a → AxisGrowth g k b →
+      CenteredGrowth f k a → CenteredGrowth g k b →
+      ∃ p ∈ summand a, ∃ q ∈ summand b, LocalBands (recentered f p) a ∧
+        LocalBands (recentered g q) b)
+    (geometry : covariogram K = covariogram L → ¬ Equivalent K L →
+      ∀ (a b : C(E₆,ℝ)) (f g : Dual₆ → ℂ) (k : ℕ → ℕ),
+      PlaneOverlap K L (summand a) (summand b) → Surface.SelectedRates hK hL a b →
+      Factorization K L f g → StrictMono k → AxisGrowth f k a → AxisGrowth g k b →
+      ∀ p ∈ summand a, ∀ q ∈ summand b, UniformExpansion (recentered f p) (horizontal a) →
+        UniformExpansion (recentered g q) (horizontal b) →
+        (CommonSections a (summand b) → SeparatedTop (recentered f p) (horizontal a)) →
+        (CommonSections b (summand a) → SeparatedTop (recentered g q) (horizontal b)) →
+        Splits (K-K)) :
+    (covariogram K = covariogram L ∧ ¬ Equivalent K L) ↔ SixProducts K L :=
+  classification_six_of_bands hK hL localProof geometry
+
+end
+
+section
+open Matheron.Contact Matheron.Surface
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+
+example {D : Set E₂} (hD : Body D) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/4 ∧ ∀ n : E₂, ‖n‖ = 1 → ∀ h r : ℝ,
+      0 < h → h ≤ δ → 0 < r → r ≤ δ → ∀ U : Set E₂, CapWindow n r U →
+      (1/8)*min ((surface (body hD)).real U) (h/r) ≤ chordDiameter D n h ∧
+      chordDiameter D n h ≤ 4*((surface (body hD)).real U + h/r) :=
+  uniform_chords hD
+
+example (P : CurvatureProfile) {u δ A : ℝ} {z : ℂ}
+    (hu : 0 ≤ u) (su : u ≤ 1) (pd : 0 < δ) (top : P.height 1 ≤ A)
+    (bend : δ ≤ P.height u - u * P.height 1) (hr : 0 ≤ z.re) (unit : ‖z‖ ≤ 1) :
+    δ^2 * ‖z‖^2 ≤ 64*A*‖P.transform z‖ :=
+  P.transform_bound hu su pd top bend hr unit
+
+end
+
+section
+open Matheron.Contact Matheron.Surface
+open scoped Topology
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+
+example (P : CurvatureProfile) [SFinite P.κ] {z : ℂ} (hr : 0 ≤ z.re) (small : ‖z‖ ≤ 1) :
+    Filter.Tendsto (fun ε : ℝ => normalizedLaplace P.height (z+ε))
+      (𝓝[>] 0) (𝓝 (P.transform z)) :=
+  P.abel hr small
+
+example {K : Set E₂} (hK : Body K) {B a b : ℝ} (pB : 0 < B) (pa : 0 < a) (pb : 0 < b) :
+    ∃ V ≥ (2:ℝ), ∀ γ > (0:ℝ), ∃ s₀ : ℝ, ∀ s ≥ s₀, ∀ n : E₂, ‖n‖ = 1 →
+      GoodScale (surface (body hK)) B V n s →
+      ∀ h : ℝ, a*Real.exp (-s) ≤ h → h ≤ b*Real.exp (-s) →
+      ∀ w : ℂ, γ ≤ (h*w).re → ‖h*w‖ ≤ 1 → chordIntegral K n w ≠ 0 :=
+  chord_zero_free hK pB pa pb
+
+end
+
+section
+open Matheron.Contact
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+
+example {L : ℝ → ℝ} {z : ℂ} (cc : ConcaveOn ℝ (Ioo 0 1) L)
+    (nn : ∀ t ∈ Ioo (0:ℝ) 1, 0 ≤ L t)
+    (hx : 2 ≤ z.re) (log : 1 + Real.log (4*(1+‖z‖)) ≤ z.re) :
+    L (1/2) ≤ z.re * (unitTransform z L).re :=
+  log_region_bound cc nn ⟨hx,log⟩
+
+example {K : Set E₂} {n : E₂} {w : ℂ} (hK : Body K) (hn : ‖n‖ = 1)
+    (hz : 1 + Real.log (4*(1+normalWidth K n*‖w‖)) ≤ normalWidth K n*w.re)
+    (wide : 2 ≤ normalWidth K n*w.re) : chordIntegral K n w ≠ 0 :=
+  log_chord_zero_free hK hn hz wide
+
+end
+
+section
+open Matheron.Contact
+open scoped RealInnerProductSpace
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+
+example {L : ℝ → ℝ} {z : ℂ} (cc : ConcaveOn ℝ (Ioo 0 1) L)
+    (nn : ∀ t ∈ Ioo (0:ℝ) 1, 0 ≤ L t) (hz : LogRegion z) :
+    3*(unitTransform z.re L).re ≤ 4*(unitTransform z L).re :=
+  log_region_comparison cc nn hz
+
+example {K : Set E₂} {n : E₂} (hK : Body K) (hn : ‖n‖ = 1) (w : ℂ) :
+    chordIntegral K n w =
+      decay w (supportValue K 0 n) * ∫ y in K, Complex.exp (w*⟪n,y⟫) :=
+  chord_integral_plane hK hn w
+
+example {K : Set E₂} {n : E₂} {w : ℂ} (hK : Body K) (hn : ‖n‖ = 1)
+    (hz : LogRegion (normalWidth K n*w)) {q : E₂ → ℂ}
+    (int : IntegrableOn (fun y => q y * planeKernel K n w y) K)
+    (small : 4*‖w‖^2 * (∫ y in K, ‖q y-1‖ * ‖planeKernel K n w y‖) <
+      3*w.re^2 * (∫ y in K, ‖planeKernel K n w y‖)) :
+    (∫ y in K, q y * planeKernel K n w y) ≠ 0 :=
+  weighted_chord_zero_free hK hn hz int small
+
+end
+
+section
+open Matheron.Contact
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+
+example {L : ℝ → ℝ} {z : ℂ} (cc : ConcaveOn ℝ (Ioo 0 1) L)
+    (nn : ∀ t ∈ Ioo (0:ℝ) 1, 0 ≤ L t) (px : 0 < z.re) :
+    (1 - |z.im|/(Real.exp z.re-1-z.re)) * (unitTransform z.re L).re ≤
+      (unitTransform z L).re :=
+  relative_transform cc nn px
+
+example {K : Set E₂} {n : E₂} {w : ℂ} (hK : Body K) (hn : ‖n‖ = 1)
+    (px : 0 < w.re) (gap : 1+normalWidth K n*w.re+normalWidth K n*|w.im| <
+      Real.exp (normalWidth K n*w.re)) : chordIntegral K n w ≠ 0 :=
+  chord_zero_free_exp hK hn px gap
+
+example {K : Set E₂} {n : E₂} {w : ℂ} (hK : Body K) (hn : ‖n‖ = 1)
+    (px : 0 < w.re) {q : E₂ → ℂ}
+    (int : IntegrableOn (fun y => q y * planeKernel K n w y) K)
+    (small : ‖w‖^2 * (∫ y in K, ‖q y-1‖ * ‖planeKernel K n w y‖) <
+      chordRatio (normalWidth K n*w) * w.re^2 * (∫ y in K, ‖planeKernel K n w y‖)) :
+    (∫ y in K, q y * planeKernel K n w y) ≠ 0 :=
+  weighted_chord_comparison hK hn px int small
+
+end
+
+section
+open Matheron.Contact Filter
+open scoped Topology
+local notation "E₆" => EuclideanSpace ℝ (Fin 6)
+local notation "E₄" => EuclideanSpace ℝ (Fin 4)
+
+example {J : Set ℝ} {φ : ℝ → ℝ} {a b t : ℝ} (m : MeasurableSet J)
+    (bd : Bornology.IsBounded J) (pos : 0 < volume.real J) (hφ : Measurable φ)
+    (ha : 0 < a) (hb : 0 < b)
+    (eq : ∀ᶠ u in 𝓝 t, ‖profileWave J φ a u‖ = ‖profileWave J φ b u‖) : a = b :=
+  local_scale_unique m bd pos hφ ha hb eq
+
+example {K L : Set E₆} {P Q R S : Set E₄}
+    {ρ : ℂ} {N : NormalSweep K E₄ ρ} {F : CapFrame E₆}
+    {f g : (E₆ →L[ℝ] ℂ) → ℂ}
+    (hK : Body K) (hL : Body L) (eq : covariogram K = covariogram L)
+    (fact : Matheron.Liu.Factorization K L f g) (hP : Body P) (hQ : Body Q) (hS : Body S)
+    {J : Set ℝ} {φ : ℝ → ℝ} (h : BoundedPhase J φ) {a r : ℝ}
+    (ha : 0 < a) (small : a < 1) (hr : 0 < r)
+    (vertical : ∀ᶠ ξ in 𝓝 (0:E₄), VerticalLimits F N L P Q R S
+      (profileWave J φ 1 0) (profileWave J φ a 0) ξ)
+    (samples : ∀ᶠ ξ in 𝓝 (0:E₄), sampleRows N L P Q R S
+      (profileWave J φ 1 0) (profileWave J φ a 0) ξ)
+    (tangent : TangentLimits F N L P Q R S (profileWave J φ 1) (profileWave J φ a) r) :
+    ∀ᶠ j in atTop, g (F.seed j) ≠ 0 :=
+  bounded_cap_exclusion hK hL eq fact hP hQ hS h ha small hr vertical samples tangent
+
+example {ψ : ℝ → ℝ} (s t : Jumps.Half ψ) (m : Measurable ψ)
+    (h : Tendsto (fun n => ‖s.cut 1 0 n + t.cut 1 0 n‖) atTop (𝓝 0)) :
+    (∀ n, s.sine n = 0 ∧ t.sine n = 0) ∧ s.D 0 = 0 ∧ t.D 0 = 0 :=
+  s.vanishing t m h
+
+example {J : Set ℝ} {φ : ℝ → ℝ} {a : ℝ} (p : ClosedPhase J φ) (ha : 0 < a) :
+    ∃! A, ImproperProfile J φ a A := p.existsUnique_profile ha
+
+example {J : Set ℝ} {φ : ℝ → ℝ} {a c : ℝ} {A B : ℝ → ℂ}
+    (nt : J.Nontrivial) (m : Measurable φ) (cv : ConvexOn ℝ J φ)
+    (cl : ∀ r : ℝ, IsClosed {u | u ∈ J ∧ φ u ≤ r})
+    (bound : ∃ (k γ C : ℝ), 0 < k ∧ 0 < γ ∧ ∀ x ∈ J, k * |x| ^ (1+γ) - C ≤ φ x)
+    (ha : 0 < a) (hlt : a < 1)
+    (f : ImproperProfile J φ 1 A) (g : ImproperProfile J φ a B)
+    (hA : A c ≠ 0) (hB : B c ≠ 0) :
+    ∃ t ∈ connectedComponentIn {x | A x ≠ 0 ∧ B x ≠ 0} c, ‖A t‖ ≠ ‖B t‖ :=
+  ClosedPhase.oscillation ⟨nt,m,cv,cl,bound⟩ ha hlt f g hA hB
+
+example {K L : Set E₆} {P Q R S : Set E₄}
+    {ρ : ℂ} {N : NormalSweep K E₄ ρ} {F : CapFrame E₆}
+    {f g : (E₆ →L[ℝ] ℂ) → ℂ}
+    (hK : Body K) (hL : Body L) (eq : covariogram K = covariogram L)
+    (fact : Matheron.Liu.Factorization K L f g) (hP : Body P) (hQ : Body Q) (hS : Body S)
+    (d : ChordSides) {C u : ℝ} (pc : 0 < C)
+    (env : ∀ s > 0, d.left s + d.right s ≤ chordEnvelope C s)
+    (hu : u ∈ Ioc (0:ℝ) 1) (bend : u*(d.left 1+d.right 1) < d.left u+d.right u)
+    {A B : ℝ → ℂ} {a : ℝ} (ha : 0 < a) (hlt : a < 1)
+    (one : ImproperProfile d.domain d.graph 1 A) (small : ImproperProfile d.domain d.graph a B)
+    (vertical : ∀ᶠ ξ in 𝓝 (0:E₄), VerticalLimits F N L P Q R S (A 0) (B 0) ξ)
+    (samples : ∀ᶠ ξ in 𝓝 (0:E₄), sampleRows N L P Q R S (A 0) (B 0) ξ)
+    (tangent : ∀ t ∈ nonzeroArc A B, TangentLimits F N L P Q R S A B t) :
+    ∀ᶠ j in atTop, g (F.seed j) ≠ 0 :=
+  chord_cap_exclusion hK hL eq fact hP hQ hS d pc
+    (show (8:ℝ)/9 ∈ Ioo (0:ℝ) 1 from ⟨by norm_num, by norm_num⟩) env hu bend
+    ha hlt one small vertical samples tangent
+
+example {K L : Set E₆} {ρ : ℂ} {N : NormalSweep K E₄ ρ} {F : CapFrame E₆}
+    {f g : (E₆ →L[ℝ] ℂ) → ℂ}
+    (hK : Body K) (hL : Body L) (fact : Matheron.Liu.Factorization K L f g)
+    (d : ChordSides) {C α u : ℝ} (pc : 0 < C) (hα : α ∈ Ioo (0:ℝ) 1)
+    (env : ∀ s > 0, d.left s + d.right s ≤ C * max 1 (s ^ α))
+    (hu : u ∈ Ioc (0:ℝ) 1) (bend : u*(d.left 1+d.right 1) < d.left u+d.right u)
+    {A B : ℝ → ℂ} {a : ℝ} (ha : 0 < a) (hlt : a < 1)
+    (one : ImproperProfile d.domain d.graph 1 A) (small : ImproperProfile d.domain d.graph a B)
+    {p q r s : ℂ} (hp : p ≠ 0) (hs : s ≠ 0) (balance : p*r = q*s)
+    (tangent : ∀ t ∈ insert 0 (nonzeroArc A B),
+      CapLimits F N L (fun j => t • F.tangent j)
+        (fun _ => p) (fun _ => q) (fun _ => r) (fun _ => s)
+        (fun u => A ((u:ℝ)*t)) (fun u => B ((u:ℝ)*t))) :
+    ∀ᶠ j in atTop, g (F.seed j) ≠ 0 :=
+  balanced_cap_exclusion hK hL fact d pc hα env hu bend ha hlt one small hp hs balance tangent
+
+open Matheron.Contact.Tangential
+
+example {W C R q : ℝ} {K : Set (ℝ × SliceSpace)}
+    (k : IsCompact K) (v : Convex ℝ K)
+    (n : ∀ x ∈ Icc 0 W, (level K x).Nonempty)
+    (hc : 0 ≤ C) (hR : Real.pi ≤ R) (wide : 2*R+2*Real.pi ≤ W) (hq : q < 1)
+    (env : ∀ x, R ≤ depth W x → density K x ≤ C*(depth W x)^q) :
+    ‖middle (density K) R (W-R)‖ ≤ Real.pi^2 * (63 + 62/(1-q)) * C * R^(q-1) :=
+  lifted_middle k v n hc hR wide hq env
+
+example {W C R q L : ℝ} {D : SlabChart} (v : D.Valid W q C L)
+    (hc : 0 ≤ C) (hR : Real.pi ≤ R) (wide : 2*R+2*Real.pi ≤ W) (hq : q < 1) :
+    ‖pairedBlock D.body (complexWeight D.exponent) W R‖ ≤
+      4 * (edgeCost q * (weightCeiling L*C)) * R^(q-1) :=
+  v.bound hc hR wide hq
+
+example {q C T : ℝ} (hq : q ∈ Ico (0:ℝ) 1) (hc : 0 ≤ C) (ht : 0 ≤ T) :
+    ∃ D ≥ 0, ∀ {d r u : ℝ}, 1 ≤ d → 0 ≤ r → r ≤ d + T*|u| →
+      |u| ≤ C * max 1 (r^q) → |u| ≤ D*d^q :=
+  inclined_chord hq hc ht
+
+example (d : ChordSides) {C α u a : ℝ} (pc : 0 < C) (hα : α ∈ Ioo (0:ℝ) 1)
+    (env : ∀ s > 0, d.left s + d.right s ≤ C * max 1 (s ^ α))
+    (hu : u ∈ Ioc (0:ℝ) 1) (bend : u*(d.left 1+d.right 1) < d.left u+d.right u)
+    (ha : 0 < a) (hlt : a < 1) :
+    ∃ t : ℝ, ∀ {K L : Set E₆} {ρ : ℂ} {N : NormalSweep K E₄ ρ} {F : CapFrame E₆}
+      {f g : (E₆ →L[ℝ] ℂ) → ℂ} {p q r s : ℂ},
+      Body K → Body L → Matheron.Liu.Factorization K L f g → p ≠ 0 → s ≠ 0 → p*r = q*s →
+      CapApproximation F N L d a t p q r s → ∀ᶠ j in atTop, g (F.seed j) ≠ 0 := by
+  obtain ⟨t,h⟩ := d.one_segment pc hα env hu bend ha hlt
+  exact ⟨t,h (E := E₄) (X := E₆)⟩
+
+example {K : Set E₆} (hK : Body K) (z : E₆ →L[ℝ] ℂ) (u : E₆) (w : ℂ)
+    (small : ∀ x ∈ K, ‖z x‖ ≤ 1/4) (hit : exponentialTransform K (z + w • Liu.axis u) = 0) :
+    |w.re| ≤ 512*|w.im| ∧ ‖w‖ ≤ 513*|w.im| :=
+  Liu.sector_six hK z u w small hit
+
+example {K L : Set E₆} {f g : (E₆ →L[ℝ] ℂ) → ℂ} {z : ℕ → (E₆ →L[ℝ] ℂ)}
+    (hK : Body K) (hL : Body L) (fact : Liu.Factorization K L f g)
+    (data : AlignedProfile K L z) : ¬ ∀ i, g (z i) = 0 :=
+  data.excludes hK hL fact
+
+end
+
+section
+open Matheron.Boundary
+open scoped RealInnerProductSpace
+local notation "E₂" => EuclideanSpace ℝ (Fin 2)
+variable {J : Set (E₂ × E₂)} {T : Set E₂} {a u y s d : E₂}
+
+example (base : Body (Prod.fst '' J)) (k : IsCompact J) (v : Convex ℝ J)
+    (ha : a ∈ Prod.fst '' J) (top : ∀ x ∈ Prod.fst '' J, ⟪u,x⟫ ≤ ⟪u,a⟫)
+    (two : (sliceAt J a).Nontrivial)
+    (hy : y ∈ Prod.fst '' J) (full : (interior (sliceAt J y)).Nonempty) :
+    ∃ c > (0:ℝ), ∀ t : ℝ, 2 ≤ t → c ≤ t * areaMean J u t :=
+  single_contact base k v (by rw [finrank_euclideanSpace_fin]) ha top two hy full
+
+example (base : Body (Prod.fst '' J)) (k : IsCompact J)
+    (kt : IsCompact T) (nt : T.Nonempty) (all : fits J T)
+    (plus : tightFace J T u s) (minus : tightFace J T (-u) d)
+    (mp : detectable J T u) (mm : detectable J T (-u)) :
+    ∃ μ : Measure ↥(frontier T), IsProbabilityMeasure μ ∧ ∀ w : E₂ →L[ℝ] ℂ,
+      phaseCancels J u s d w → (∫ z, Complex.exp (w z) ∂μ) = 0 :=
+  phase_law base k kt nt all plus minus mp mm
+
+example (base : Body (Prod.fst '' J)) (k : IsCompact J)
+    (kt : IsCompact T) (all : fits J T) (plus : tightFace J T u s) (w : E₂ →L[ℝ] ℂ) :
+    Filter.Tendsto (phaseMean J u s w) Filter.atTop (nhds (∫ z in T, Complex.exp (w z))) :=
+  plus.phase_limit base k kt all w
+
+example {ℓ : E₂ →L[ℝ] ℂ}
+    (base : Body (Prod.fst '' J)) (k : IsCompact J) (v : Convex ℝ J)
+    (hy : y ∈ Prod.fst '' J) (full : (interior (sliceAt J y)).Nonempty)
+    (kt : IsCompact T) (vt : Convex ℝ T) (o : 0 ∈ T) (two : T.Nontrivial)
+    (area : 0 < volume.real (sweep T a 1)) (all : fits J T)
+    (plus : tightFace J T u s) (minus : tightFace J T (-u) d)
+    (axis : ∀ z ∈ T, ℓ z = 0) :
+    ∀ z : ℂ, ¬ phaseCancels (sweep J (0,a) 1) u s d (z • ℓ) :=
+  fun z => no_transverse_cancellation base k v (by rw [finrank_euclideanSpace_fin])
+    hy full kt vt o two area all plus minus fun x hx => by simp [axis x hx]
 
 end
 

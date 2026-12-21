@@ -60,9 +60,9 @@ theorem scale_ratio {ι : Type*} [DecidableEq ι] (s : Finset ι) (x : ι → �
   linear_combination -((q i).eval t * (Lagrange.basis s x j).eval (x i) *
     ∏ k ∈ s.erase j, (q k).eval t) * row t j hj
 
-/-- Even rational decay has no term of order 1/t. -/
-theorem even_flat {P Q : ℝ[X]} (nz : ∀ t : ℝ, Q.eval t ≠ 0)
-    (par : ∀ t : ℝ, P.eval (-t) / Q.eval (-t) = P.eval t / Q.eval t)
+theorem flat_of_even_or_nonneg {P Q : ℝ[X]} (nz : ∀ t : ℝ, Q.eval t ≠ 0)
+    (test : (∀ t : ℝ, P.eval (-t) / Q.eval (-t) = P.eval t / Q.eval t) ∨
+      (∀ t : ℝ, 0 ≤ P.eval t / Q.eval t))
     (lim : Tendsto (fun t => P.eval t / Q.eval t) atTop (𝓝 0)) :
     Tendsto (fun t => t * (P.eval t / Q.eval t)) atTop (𝓝 0) := by
   have hQ : Q ≠ 0 := fun h => nz 0 (by rw [h,eval_zero])
@@ -79,10 +79,48 @@ theorem even_flat {P Q : ℝ[X]} (nz : ∀ t : ℝ, Q.eval t ≠ 0)
   · simpa only [eq] using div_tendsto_atTop_zero_of_degree_lt small
   have top := div_tendsto_atTop_leadingCoeff_div_of_degree_eq same
   have bot := (reverse_limit nz top).comp tendsto_neg_atTop_atBot
-  have h := tendsto_nhds_unique bot (top.neg.congr' (Eventually.of_forall fun t => by
-    simp only [Function.comp_apply,eq,par,neg_mul]))
-  have z : (P * X).leadingCoeff / Q.leadingCoeff = 0 := by linarith only [h]
+  have z : (P * X).leadingCoeff / Q.leadingCoeff = 0 := by
+    rcases test with par | pos
+    · have h := tendsto_nhds_unique bot (top.neg.congr' (Eventually.of_forall fun t => by
+        simp only [Function.comp_apply,eq,par,neg_mul]))
+      linarith only [h]
+    · apply le_antisymm
+      · apply le_of_tendsto bot
+        filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+        rw [Function.comp_apply,eq]
+        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ht) (pos (-t))
+      · apply ge_of_tendsto top
+        filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+        rw [eq]
+        exact mul_nonneg ht (pos t)
   simpa only [eq,z] using top
+
+/-- Even rational decay has no term of order 1/t. -/
+theorem even_flat {P Q : ℝ[X]} (nz : ∀ t : ℝ, Q.eval t ≠ 0)
+    (par : ∀ t : ℝ, P.eval (-t) / Q.eval (-t) = P.eval t / Q.eval t)
+    (lim : Tendsto (fun t => P.eval t / Q.eval t) atTop (𝓝 0)) :
+    Tendsto (fun t => t * (P.eval t / Q.eval t)) atTop (𝓝 0) := by
+  exact flat_of_even_or_nonneg nz (.inl par) lim
+
+private theorem gap_of_even_or_ordered {P Q : ℝ[X]} {A B : ℝ → ℝ} {a : ℝ}
+    (nz : ∀ t : ℝ, Q.eval t ≠ 0)
+    (rat : ∀ t, P.eval t / Q.eval t = A t / B t)
+    (test : (∀ t, A (-t) / B (-t) = A t / B t) ∨ (∀ t, 1 ≤ A t / B t))
+    (ha : 0 < a) (la : Tendsto A atTop (𝓝 a)) (lb : Tendsto B atTop (𝓝 a)) : Tendsto (fun t => t * (A t - B t)) atTop (𝓝 0) := by
+  have eq (t : ℝ) : (P-Q).eval t / Q.eval t = A t / B t - 1 := by
+    rw [eval_sub,sub_div,rat,div_self (nz t)]
+  have L : Tendsto (fun t => (P-Q).eval t / Q.eval t) atTop (𝓝 0) := by
+    simpa only [Pi.div_apply,eq,div_self ha.ne',sub_self] using (la.div lb ha.ne').sub_const 1
+  have flat : Tendsto (fun t => t * ((P-Q).eval t / Q.eval t)) atTop (𝓝 0) := by
+    refine flat_of_even_or_nonneg nz ?_ L
+    rcases test with par | pos
+    · exact .inl fun t => by rw [eq,eq,par]
+    · exact .inr fun t => by rw [eq]; exact sub_nonneg.mpr (pos t)
+  have h := flat.mul lb
+  rw [zero_mul] at h
+  refine h.congr' ?_
+  filter_upwards [lb.eventually (lt_mem_nhds ha)] with t ht
+  rw [eq,mul_assoc,sub_mul,div_mul_cancel₀ _ (show B t ≠ 0 from ne_of_gt ht),one_mul]
 
 /-- An even rational quotient with a common nonzero limit has no
 first-order difference between the two normalized transforms. -/
@@ -91,15 +129,15 @@ theorem even_gap {P Q : ℝ[X]} {A B : ℝ → ℝ} {a : ℝ}
     (rat : ∀ t, P.eval t / Q.eval t = A t / B t)
     (par : ∀ t, A (-t) / B (-t) = A t / B t)
     (ha : 0 < a) (la : Tendsto A atTop (𝓝 a)) (lb : Tendsto B atTop (𝓝 a)) : Tendsto (fun t => t * (A t - B t)) atTop (𝓝 0) := by
-  have eq (t : ℝ) : (P-Q).eval t / Q.eval t = A t / B t - 1 := by
-    rw [eval_sub,sub_div,rat,div_self (nz t)]
-  have L : Tendsto (fun t => (P-Q).eval t / Q.eval t) atTop (𝓝 0) := by
-    simpa only [Pi.div_apply,eq,div_self ha.ne',sub_self] using (la.div lb ha.ne').sub_const 1
-  have h := (even_flat (P := P-Q) nz (fun t => by rw [eq,eq,par]) L).mul lb
-  rw [zero_mul] at h
-  refine h.congr' ?_
-  filter_upwards [lb.eventually (lt_mem_nhds ha)] with t ht
-  rw [eq,mul_assoc,sub_mul,div_mul_cancel₀ _ (show B t ≠ 0 from ne_of_gt ht),one_mul]
+  exact gap_of_even_or_ordered nz rat (.inl par) ha la lb
+
+/-- Ordering on the whole real axis rules out a nonzero term of order 1/t. -/
+theorem ordered_gap {P Q : ℝ[X]} {A B : ℝ → ℝ} {a : ℝ}
+    (nz : ∀ t : ℝ, Q.eval t ≠ 0)
+    (rat : ∀ t, P.eval t / Q.eval t = A t / B t)
+    (ord : ∀ t, 1 ≤ A t / B t)
+    (ha : 0 < a) (la : Tendsto A atTop (𝓝 a)) (lb : Tendsto B atTop (𝓝 a)) : Tendsto (fun t => t * (A t - B t)) atTop (𝓝 0) := by
+  exact gap_of_even_or_ordered nz rat (.inr ord) ha la lb
 
 /-- The area and mixed-area excesses D and e are already averaged.
 The two normalizations have a common positive limit a. -/

@@ -1,10 +1,53 @@
 #!/bin/sh
 set -eu
 
-# Usage: ./matheron/paperlib/verify.sh /path/to/formal-papers
-# Alternatively, supply Lean and its already built dependencies on PATH
-# and LEAN_PATH, respectively, and invoke this script without arguments.
+# Usage: verify.sh [--six] [path/to/formal-papers]
+# --plan prints the same ordered sources for the parallel Modal runner.
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+src=$here/..
+audit=SurfaceAudit
+if [ "${1:-}" = --six ]; then audit=SixAudit; shift; fi
+
+# This project uses one module per file and one import per line. Visit
+# the requested audit last. The full audit must cover all of paperlib.
+plan() (
+  cd "$src"
+  LC_ALL=C awk -v root="$audit" '
+    function fail(msg) { print msg > "/dev/stderr"; failed = 1; exit 1 }
+    function visit(m, i) {
+      if (done[m]) return
+      if (active[m]) fail("Import cycle at " m)
+      if (!(m in file)) fail("Missing project module " m)
+      active[m] = 1
+      for (i = 1; i <= n[m]; i++) visit(dep[m,i])
+      active[m] = 0
+      done[m] = 1
+      print file[m]
+    }
+    FNR == 1 {
+      m = FILENAME
+      sub(/^.*\//, "", m)
+      sub(/\.lean$/, "", m)
+      if (m in file) fail("Duplicate project module " m)
+      file[m] = FILENAME
+    }
+    $1 == "import" || ($1 == "public" && $2 == "import") {
+      d = ($1 == "import" ? $2 : $3)
+      if (d !~ /^(Mathlib|PaperLib|TauCeti|Lean)\./) {
+        n[m]++
+        dep[m,n[m]] = d
+      }
+    }
+    END {
+      if (failed) exit 1
+      visit(root)
+      if (root == "SurfaceAudit")
+        for (m in file)
+          if (file[m] ~ /^paperlib\// && !done[m]) fail("Not audited: " m)
+    }' ./*.lean paperlib/*.lean
+)
+
+if [ "$#" -eq 1 ] && [ "$1" = --plan ]; then plan; exit; fi
 if [ "$#" -eq 1 ]; then
   cd "$1"
   pin=73c76b4ba5589d4214cc55baeacc7d3984d29c86
@@ -12,82 +55,21 @@ if [ "$#" -eq 1 ]; then
     echo "Expected formal-papers v4.36.0 ($pin)" >&2
     exit 1
   }
-  exec lake env sh "$here/verify.sh"
+  set --
+  if [ "$audit" = SixAudit ]; then set -- --six; fi
+  exec lake env sh "$here/verify.sh" "$@"
 fi
-[ "$#" -eq 0 ] || { echo "Expected at most one PaperLib checkout" >&2; exit 1; }
+[ "$#" -eq 0 ] || { echo "Usage: verify.sh [--six] [path/to/formal-papers]" >&2; exit 1; }
 case "$(lean --version)" in
   *"version 4.36.0,"*) ;;
   *) echo "Use the Lean 4.36.0 toolchain from formal-papers" >&2; exit 1 ;;
 esac
-src="$here/.."
+files=$(plan)
 work="$src/../.lake/build/matheron-4.36"
+if [ "$audit" = SixAudit ]; then work="$work-six"; fi
 mkdir -p "$work"
 export LEAN_PATH="$work:${LEAN_PATH:-}"
-for mod in VerifyAxioms Bodies Radius Profiles Contact Widths Reduction Transforms Laplace \
-    Compactness Scaling Shifts Radial Boundary Sharpness Threshold; do
-  lean -DwarningAsError=true -R "$src" -o "$work/$mod.olean" "$src/$mod.lean"
+for file in $files; do
+  mod=${file##*/}
+  lean -DwarningAsError=true -R "$src/${file%/*}" -o "$work/${mod%.lean}.olean" "$src/$file"
 done
-for mod in Minkowski Even Spectral Localization Continuation Assembly Tails Strips Kernel \
-    Layers HadamardSplit Rays LineFactors DiskType Gluing Coefficients DualFourier \
-    ShiftProducts HalfPlane ReflectedProducts Subproducts RealRays CauchyJets CommonGerm \
-    LogProduct CommonMoments RegularMoments HarmonicComparison HarmonicProduct HarmonicLift \
-    ReflectedCut ZeroCounts ZeroTail CutError TraceEstimate ZeroCluster LocalClusters \
-    UniformMoments RealSlice GenericFamily CommonClusters ClusterCount LocalModels \
-    QuotientCircle BoundedQuotient PolynomialFamily GCDNumerator HolomorphicGCD FiniteTraces \
-    ClusterLabels PolynomialChart DiscPolynomial LiuFactorization LiuFourier PWContour \
-    PWGaussian PWBound PWSupport PWInversion PaleyWiener LiuInverses RadialSurface \
-    StripCylinder StripIntegrals BoundaryShell GeometricTrace ShiftDistance ShiftBounds \
-    WeakField ShiftField PhysicalField PhysicalPair ExitEnergy ExitTest ExitExpansion ExitLimit \
-    ExitIdentity PhysicalExit WeightFirst WeightSecond WeightBound PhysicalEnergy \
-    CapContraction CapMass CapEstimate CapGeometry CapCenter CapSelection CapShell CapPacking \
-    PhysicalCaps TangentExit TangentWindow WindowFrame WindowNorm WindowPairing DepthRay \
-    DepthChart DepthVolume DepthSlab DepthEnergy DepthSupport DepthWindow DepthTrace DepthFlux \
-    WeakStrips StripDensity LayerExtraction DepthLaw DepthSamples NormalKernel NormalWeight \
-    ConeCells ConeRegular ConePatch BoundaryEstimates LaplaceApproximation CapPolar NormalShift \
-    NormalProducts ConeFan ConeComparison PlaneDepth PlaneTests PlaneNormal NormalComparison \
-    Criterion SharpCriterion MixedDirections LowDimension SupportFaces ProductSplit \
-    DifferenceStability GraphModuli SupportSummands RateSigns ScaleMeans RateCompact MeanTests \
-    LogGrid JointGrowth GrowthReduction RealDiameter LogEnvelope RayEnvelope RealAxis RayLimit \
-    CircleLimit AnalyticDisk QuadraticContact DiskConvex MinkowskiSplit ProductCoordinates \
-    ProductVolume ClassificationFour SummandRank TransformConverse \
-    IntervalExtrusion VerticalSlices FibreIntegral FibreEntire FibreDefect FibreAlternative \
-    TransformCoordinates FibreTransfer Mixing FibreSums LineCharts SharedFive AuxiliaryProduct \
-    TriangleMix Prism ShearProduct ClassificationFive DirectPair DirectCoordinates \
-    RemoveTriangle TransferDirect SharedLine FixedSections SectionVolume SixFrontier \
-    ThreeModes PlaneTransforms FactorVolume FactorDirect DifferenceProduct UniformSections \
-    IrreducibleSix SelectedSix HorizontalJets FiniteRays ScaledSections ModeProduct SquareModes BoundaryLevels BoundaryArea \
-    BoundaryMinimum BoundaryVariation BoundaryLayers BoundaryTest BoundaryWitness FiveAreas \
-    Reassignment ParallelRemainders HorizontalDensity HorizontalRank SquareProfile ScaleRange \
-    SquareCoefficients SquareTensor SquareTiles SquareProduct SquareFamily SquareSum \
-    SquareScale SquareFamilies SquareRegularity RemainingSix \
-    MixedPlane SignVariation MeanSupport MeanIntegral MeanSlices MeanReduction MeanFrame \
-    MeanCoordinates MeanTransfer MeanSymmetry MeanThick OddDensity OddMeasure MeanLaw \
-    WallExit WallBand WallLimit WallSections WallProjection WallOdd WallFlux WallVariation \
-    WallFormula WallLayers WallBoundary WallFrame WallUniform WallTest \
-    MomentSeries MomentRigidity MomentBalance MomentParseval MomentIndependence MomentParity \
-    MomentEndpoints MomentPrism MomentProducts MomentSections MomentTest MomentLift \
-    MomentPolynomial MomentEdges MomentKernel MomentFamily MomentCopies AffineCopies \
-    MomentAxes HomotheticSections \
-    TransportPlane TransportLevel TransportMirror TransportDifferential TransportCentre \
-    TransportTests TransportCharts TransportJacobian TransportLocal TransportRigidity \
-    TransportDisks TransportAverages TransportObstruction \
-    HorizontalParity HorizontalArea HorizontalLaw HorizontalLink HorizontalWidth \
-    HorizontalReduction HorizontalBarycentre HorizontalSeparation \
-    HorizontalWindow HorizontalLens HorizontalMean HorizontalModels \
-    LensBasic LensContacts LensDistance LensRadial LensReal LensReflection \
-    LensSymmetry LensTilt LensLayers LensContract LensDeficit LensEdges \
-    LensCut LensMaximum LensSlide LensTriangle LensRigidity \
-    PolygonCentre FaceAxes CapSlide LensCapGeometry CapPatch CapTrace \
-    LensLongFace LensPolygon LensVariation LensJump LensPrimitive LensKernel LensLobes LensMoving LensStrip \
-    SliceFirst SlicePlane SliceQuadratic SliceRank SliceSummand SliceSegment \
-    EdgePolynomial ChordJump EdgePole ChordMass ChordVolume ChordZero EdgeQuadratic HexagonBound \
-    ExpSlopes KnotTrace ChordPlateau CornerSigns CornerBranches CornerMixed \
-    ArcPair RootSector CosineEscape EndWeights \
-    ContactGrid ContactZeros ContactPhase ContactHarmonics TangentProfiles \
-    TruncatedKernel ZeroBlocks BlockCost PolePotential SlopePolynomial \
-    AngularDates AngularCover AngularCells TwoScales SplitExcess TiltExcess CommonFrequency \
-    AngularGeometry AngularGroup AngularAnchor ChordFrequency ChordDensity \
-    ProjectedExcess ScaleGap SectionScales FaceTilt ContactScales; do
-  lean -DwarningAsError=true -R "$here" -o "$work/$mod.olean" "$here/$mod.lean"
-done
-lean -DwarningAsError=true -R "$here" "$here/SurfaceAudit.lean"

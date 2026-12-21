@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import ChordFrequency
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -95,28 +96,38 @@ theorem chord_transform (c : ℝ) (hi : Integrable (fun a : ℝ => 1-a) ρ)
   rw [integral_add (ic.mul_const c) i,step,integral_mul_const,int]
   field_simp
 
-theorem chord_roots (c : ℝ) (hi : Integrable (fun a : ℝ => 1-a) ρ)
-    (supp : ∀ᵐ a ∂ρ, a ∈ Icc (0:ℝ) 1) (mass : 0 < ρ (Ico 0 1)) :
-    ∀ j : ℕ, 0 < j → ∃ t : ℝ, π < t ∧ |t - j*π| ≤ π ∧ chordRay ρ c t = 0 := by
-  refine roots_of_chord ρ ?_ (fun _ => Complex.ofReal_im _) mass hi
-    (chord_grid (chord_transform c hi supp))
+open Filter in
+theorem chordRay_differentiable (c : ℝ) (hi : Integrable (fun a : ℝ => 1-a) ρ) :
+    Differentiable ℝ (fun t => (chordRay ρ c t).re) := by
   let p (s : ℝ) := c + ∫ a, 1-max s a ∂ρ
   have i : IntegrableOn p (Ioc (0:ℝ) 1) := by
     have j : IntegrableOn (fun s => ∫ a, 1-max s a ∂ρ) (Ioc (0:ℝ) 1) := by
       simpa only [zero_mul,cos_zero,one_mul] using (chord_swap 0 hi).1
     exact (integrableOn_const measure_Ioc_lt_top.ne).add j
+  let F (t s : ℝ) := cos (t*s) * p s
+  let D (t s : ℝ) := -sin (t*s) * s * p s
+  have ig (t : ℝ) : IntegrableOn (F t) (Ioc (0:ℝ) 1) :=
+    Integrable.bdd_mul i (show Continuous (fun s => cos (t*s)) by fun_prop).aestronglyMeasurable
+      (Eventually.of_forall fun s => (Real.norm_eq_abs (cos (t*s))).trans_le (abs_cos_le_one _))
+  have bd : ∀ᵐ s ∂volume.restrict (Ioc (0:ℝ) 1), ∀ t ∈ (univ : Set ℝ), ‖D t s‖ ≤ ‖p s‖ := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs t _
+    simp only [D,norm_mul,norm_neg,Real.norm_eq_abs,abs_of_pos hs.1]
+    exact mul_le_of_le_one_left (abs_nonneg _)
+      ((mul_le_of_le_one_left hs.1.le (abs_sin_le_one _)).trans hs.2)
   simp only [chordRay,Complex.ofReal_re]
-  refine continuous_const.mul (continuous_of_dominated
-    (F := fun t s : ℝ => cos (t*s) * p s) ?_ ?_ i.norm ?_)
-  · intro t
-    exact (show Continuous (fun s => cos (t*s)) by fun_prop).aestronglyMeasurable.mul
-      i.aestronglyMeasurable
-  · intro t
-    filter_upwards with s
-    rw [norm_mul,Real.norm_eq_abs]
-    exact mul_le_of_le_one_left (norm_nonneg _) (abs_cos_le_one _)
-  · filter_upwards with s
-    exact (show Continuous (fun t => cos (t*s)) by fun_prop).mul continuous_const
+  refine (differentiable_const _).mul ?_
+  intro t
+  have md := (show Continuous (fun s => -sin (t*s) * s) by fun_prop).aestronglyMeasurable.mul
+    i.aestronglyMeasurable
+  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := D)
+    (x₀ := t) (s := univ) univ_mem (.of_forall fun x => (ig x).1) (ig t) md bd i.norm
+    (.of_forall fun s x _ => (hasDerivAt_mul_const (x := x) s).cos.mul_const (p s))).2.differentiableAt
+
+theorem chord_roots (c : ℝ) (hi : Integrable (fun a : ℝ => 1-a) ρ)
+    (supp : ∀ᵐ a ∂ρ, a ∈ Icc (0:ℝ) 1) (mass : 0 < ρ (Ico 0 1)) :
+    ∀ j : ℕ, 0 < j → ∃ t : ℝ, π < t ∧ |t - j*π| ≤ π ∧ chordRay ρ c t = 0 := by
+  exact roots_of_chord ρ (chordRay_differentiable c hi).continuous (fun _ => Complex.ofReal_im _) mass hi
+    (chord_grid (chord_transform c hi supp))
 
 variable {X : Type*} [MeasurableSpace X]
 

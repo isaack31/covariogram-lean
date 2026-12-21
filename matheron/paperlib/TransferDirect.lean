@@ -102,7 +102,7 @@ variable [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
     [MeasureSpace X] [BorelSpace X] [(volume : Measure X).IsAddHaarMeasure]
     [MeasureSpace Y] [BorelSpace Y] [(volume : Measure Y).IsAddHaarMeasure]
 
-private theorem triangular (a : Source A) (m : Match A triangle)
+theorem triangular (a : Source A) (m : Match A triangle)
     (ih : AllDirect (finrank ℝ X + 2)) : Direct (fuse A triangle) (fuse A (-triangle)) := by
   let e : EuclideanSpace ℝ (Fin (finrank ℝ X + 2)) ≃ₗ[ℝ] ((X × ℝ) × ℝ) :=
     LinearEquiv.ofFinrankEq _ _ (by simp [finrank_prod, Nat.add_assoc])

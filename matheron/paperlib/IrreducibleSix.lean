@@ -73,18 +73,24 @@ structure IrreducibleOverlap (K L P Q : Set E₆) : Prop where
   variesP : ¬ UniformVolume P (directions Q)
   variesQ : ¬ UniformVolume Q (directions P)
 
-theorem irreducible_six (hK : Body K) (hL : Body L) (eq : covariogram K = covariogram L)
-    (bad : ¬ Equivalent K L) (fail : ¬ ProductPair K L) :
-    ∃ P Q, IrreducibleOverlap K L P Q := by
-  obtain ⟨P,Q,u⟩ := six_frontier hK hL eq bad fail
+/-- Keep the prescribed summands, for instance those of a selected factorization. -/
+theorem PlaneOverlap.irreducible (u : PlaneOverlap K L P Q) (hK : Body K) (hL : Body L)
+    (eq : covariogram K = covariogram L) (bad : ¬ Equivalent K L) (fail : ¬ ProductPair K L) :
+    IrreducibleOverlap K L P Q := by
   have n := mt (productPair_iff_splits hK hL eq bad).mpr fail
   have a : ¬ Splits K := fun p => n p.difference
   have b : ¬ Splits L := fun p => n (u.1.difference.symm ▸ p.difference)
-  refine ⟨P,Q,u,n,a,b,?_,?_⟩
+  refine ⟨u,n,a,b,?_,?_⟩
   · exact fun f => fail (productPair_of_uniform hK hL eq bad u.1.sum
       u.1.left.1 u.1.left.2.1 u.2.2.1 f)
   · exact fun f => fail (productPair_of_uniform hK hL eq bad (u.1.sum.trans (add_comm _ _))
       u.1.right.1 u.1.right.2.1 u.2.1 f)
+
+theorem irreducible_six (hK : Body K) (hL : Body L) (eq : covariogram K = covariogram L)
+    (bad : ¬ Equivalent K L) (fail : ¬ ProductPair K L) :
+    ∃ P Q, IrreducibleOverlap K L P Q := by
+  obtain ⟨P,Q,u⟩ := six_frontier hK hL eq bad fail
+  exact ⟨P,Q,u.irreducible hK hL eq bad fail⟩
 
 /-- A single-body formulation of the remaining six-dimensional problem. -/
 theorem classification_six_iff_difference :

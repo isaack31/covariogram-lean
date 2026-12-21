@@ -6,7 +6,8 @@ open Set MeasureTheory Filter
 open scoped RealInnerProductSpace Topology Pointwise
 noncomputable section
 namespace Matheron.Boundary
-local notation "Plane" => EuclideanSpace ℝ (Fin 2)
+variable {Plane : Type} [NormedAddCommGroup Plane] [InnerProductSpace ℝ Plane]
+    [FiniteDimensional ℝ Plane] [MeasurableSpace Plane] [BorelSpace Plane]
 variable {D : Set Plane} {f : Plane → ℝ} {c : ℝ}
 
 theorem tilted_mono_const (hD : Body D) (u : Plane) (i : IntegrableOn f D)

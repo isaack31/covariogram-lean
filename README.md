@@ -1,41 +1,43 @@
 # Covariograms of convex bodies
 
-**Emile BUNEL HORRIERE** · Research preprints and Lean 4 proofs · 14 December 2026
+**Emile BUNEL HORRIERE** · 21 December 2026 · [Version 2.0.0](https://github.com/isaack31/covariogram-lean/releases/tag/v2.0.0) · [Zenodo](https://doi.org/10.5281/zenodo.25500912)
 
-The covariogram of a body records the volume it shares with each translate. A translation or reflection in a point leaves that function unchanged. Which other pairs of convex bodies can have the same covariogram?
+The covariogram of a body records the volume it shares with each translate. Translating the body or reflecting it in a point leaves that function unchanged. Which other pairs have equal covariograms?
 
-## Preprints
+## Classification through dimension six
 
-### [Covariogram ambiguity for convex bodies in dimensions at most six](output/pdf/covariogram-dimension.pdf)
+**Version 2 completes the Lean proof in dimension six.** The [first release](https://doi.org/10.5281/zenodo.25215074) stated Corollary 59 on paper and left two hypotheses in the formal converse. The [proof audit](matheron/CLASSIFICATION-AUDIT.md) explains how the analytic and geometric arguments now discharge both.
 
-In dimensions four and five, every inequivalent pair with equal covariograms consists, after a common linear change of coordinates and independent translations, of products differing by reflection of one factor. Neither factor is centrally symmetric. The factors have dimensions 2 and 2, or 2 and 3. Lean verifies both directions of these classifications.
+Let $K$ and $L$ be compact convex subsets of $\mathbb R^6$ with nonempty interior. They have equal covariograms and are inequivalent under translation and point reflection if and only if a common linear change of coordinates and independent translations put them in one of the forms
 
-**Dimension six is a proposed proof.** [Corollary 59, page 134](output/pdf/covariogram-dimension.pdf#page=134) proposes that the same description holds with factors of dimensions 2 and 4 or 3 and 3. Lean proves that these products give inequivalent pairs and reduces the converse to two explicit hypotheses. It verifies several steps of the converse. The full implication still needs verification.
+$$
+(A\times B,\ A\times(-B)) \quad\text{or}\quad (A\times B,\ (-A)\times B).
+$$
 
-[Manuscript source](matheron/covariogram-dimension.tex) · [Formal statements and remaining hypotheses](matheron/LEAN.md#the-conditional-classification-in-dimension-six)
+Neither factor has a centre of symmetry. Their dimensions are $2+4$ or $3+3$. The theorem assumes no smoothness or polytopal structure. The corresponding factor dimensions are $2+2$ in dimension four and $2+3$ in dimension five.
 
-### [A sharp diameter bound for covariogram ambiguity](output/pdf/covariogram-width.pdf)
+| Reading guide | Contents |
+| --- | --- |
+| [Short edition](output/pdf/covariogram-classification.pdf) · 109 pages | [Corollary 59](output/pdf/covariogram-classification.pdf#page=105), [outline of the formal proof](output/pdf/covariogram-classification.pdf#page=106) and [the contact estimate](output/pdf/covariogram-classification.pdf#page=107) |
+| [Extended edition](output/pdf/covariogram-dimension.pdf) · 213 pages | [The same corollary](output/pdf/covariogram-dimension.pdf#page=134) with additional criteria, stability results and appendices |
+| [A sharp diameter bound for covariogram ambiguity](output/pdf/covariogram-width.pdf) · 18 pages | Uniqueness if the diameter is at most $2\sqrt{2}$ times the inradius. In every dimension at least four the bound is sharp and no ambiguous body attains it. This companion paper is unchanged. |
 
-In every dimension at least two, a convex body of diameter at most $2\sqrt{2}$ times its inradius is determined up to translation and point reflection. In each dimension at least four, the ambiguous ratios have infimum $2\sqrt{2}$ and never attain it. Lean verifies the bound, sharpness and non-attainment.
-
-[Manuscript source](matheron/covariogram-width.tex) · [Included section](matheron/factor-section.tex) · [Sharp bound](matheron/paperlib/SharpCriterion.lean)
+The two editions share [one manuscript](matheron/covariogram-dimension.tex). The [short edition](matheron/covariogram-classification.tex) selects the sections needed for classification and keeps the original result numbers. The [diameter paper](matheron/covariogram-width.tex) includes the [factorization section](matheron/factor-section.tex).
 
 ## Formal verification
 
-Follow the [reproduction instructions](matheron/LEAN.md#reproduction) from the repository root. The [verification script](matheron/paperlib/verify.sh) uses Lean 4.36.0 and the pinned FormalPapers revision. It compiles 391 project modules with warnings treated as errors and runs a separate [statement and axiom audit](matheron/paperlib/SurfaceAudit.lean).
+Start with the [expanded theorem](matheron/paperlib/SixAudit.lean#L11), which spells out the volumes, the two trivial equivalences and the product coordinates. The [main theorem](matheron/paperlib/ClassificationSix.lean#L12) proves both directions. The formal proof uses an alternative route through planar polygons. Its scope is the classification itself. Some intermediate arguments in the manuscripts remain outside the formalization.
 
-The [audit output](verification/axioms.txt) covers 2,927 distinct declarations. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The [proof guide](matheron/LEAN.md) includes the verification work completed after Section 9 of the longer preprint was written.
-
-| Question | Lean statement |
+| Dimension or criterion | Lean source |
 | --- | --- |
-| Uniqueness in three dimensions, following [Liu, Lu, Sun and Yang](https://arxiv.org/abs/2612.06120v1) | [`uniqueness_three`](matheron/paperlib/LowDimension.lean) |
-| Product classification in four and five dimensions | [`classification_four`](matheron/paperlib/ClassificationFour.lean) and [`classification_five`](matheron/paperlib/ClassificationFive.lean) |
-| Conditional classification in six dimensions | [`classification_six_of_horizontal`](matheron/paperlib/SlopePolynomial.lean) |
-| Supporting sections and two scales | [`split_of_scale_contacts`](matheron/paperlib/ContactScales.lean) |
-| Choice of one comparison point over a time interval | [`long_anchor`](matheron/paperlib/AngularAnchor.lean) |
-| Common frequency for a specified chord profile | [`common_chord_frequency`](matheron/paperlib/ChordDensity.lean) |
+| Uniqueness in dimension three, following [Liu, Lu, Sun and Yang](https://arxiv.org/abs/2612.06120v1) | [LowDimension](matheron/paperlib/LowDimension.lean) |
+| Classification in dimensions four and five | [ClassificationFour](matheron/paperlib/ClassificationFour.lean) and [ClassificationFive](matheron/paperlib/ClassificationFive.lean) |
+| Classification in dimension six | [ClassificationSix](matheron/paperlib/ClassificationSix.lean) and [SixAudit](matheron/paperlib/SixAudit.lean) |
+| Diameter criterion and sharpness | [Criterion](matheron/paperlib/Criterion.lean) and [SharpCriterion](matheron/paperlib/SharpCriterion.lean) |
 
-## Authorship and review
+The [verification guide](matheron/LEAN.md) gives the pinned dependencies and commands for Lean 4.36.0. The focused run covers 978 modules. The full run covers 1,089 modules and checks the transitive axioms of 7,477 distinct declarations. [Selected axiom reports](verification/axioms.txt) cover the main theorem, its expanded statement and three key steps.
+
+## Authorship and citation
 
 Emile BUNEL HORRIERE directed this work. OpenAI Codex agents assisted with the arguments, literature searches, formalization, writing and cross-checks. The preprints await independent human review. No priority claim is made.
 

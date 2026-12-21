@@ -37,28 +37,38 @@ theorem matches_of_germ {v : V} {H : V → ℂ} {f : ℂ → ℂ}
   apply along_matches
   exact a.compContinuousLinearMap.congr he
 
-variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {K L : Set E}
+variable [FiniteDimensional ℝ E]
 
-/-- Joint, complex holomorphy of the transform, including at the origin. -/
-theorem transform_entire (hK : Body K) : AnalyticOnNhd ℂ (exponentialTransform K) univ := by
+/-- An affine section and the ambient body use the same integral.
+The evaluation point may depend continuously on the section coordinates. -/
+theorem transform_image_entire {Y : Type} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
+    [FiniteDimensional ℝ Y] [MeasurableSpace Y] [BorelSpace Y] {S : Set Y}
+    (k : IsCompact S) {a : Y → E} (ca : Continuous a) :
+    AnalyticOnNhd ℂ (fun v : V => ∫ x in S, Complex.exp (v (a x))) univ := by
   let : FiniteDimensional ℂ V := Module.Finite.of_restrictScalars_finite ℝ ℂ _
-  let F := fun (v : V) x => Complex.exp (v x)
+  let F := fun (v : V) (x : Y) => Complex.exp (v (a x))
   have hc : Continuous (Function.uncurry F) :=
-    Complex.continuous_exp.comp (continuous_fst.clm_apply continuous_snd)
-  have diff (x : E) (v : V) : HasFDerivAt (fun w => F w x)
-      (F v x • evalDual x) v := (evalDual x).hasFDerivAt.cexp
+    Complex.continuous_exp.comp (continuous_fst.clm_apply (ca.comp continuous_snd))
+  have diff (x : Y) (v : V) : HasFDerivAt (fun w => F w x)
+      (F v x • evalDual (a x)) v := (evalDual (a x)).hasFDerivAt.cexp
   have ev : Continuous (evalDual (E := E)) :=
     (continuous_clm_apply (f := evalDual (E := E))).2 fun v => v.continuous
-  have dc : Continuous (fun p : V × E => fderiv ℂ (fun w => F w p.2) p.1) := by
+  have dc : Continuous (fun p : V × Y => fderiv ℂ (fun w => F w p.2) p.1) := by
     simp_rw [(diff _ _).fderiv]
-    exact hc.smul (ev.comp continuous_snd)
+    exact hc.smul (ev.comp (ca.comp continuous_snd))
   apply DifferentiableOn.analyticOnNhd_of_finiteDimensional _ isOpen_univ
   intro v _
   exact (hasFDerivAt_integral_of_continuousOn_fderiv (F := F) (𝕜 := ℂ) (μ := volume)
-    (univ_mem : univ ∈ 𝓝 v) hK.compact hK.compact.measurableSet
-    hK.compact.measure_lt_top.ne (Subset.refl _) hc.continuousOn
+    (univ_mem : univ ∈ 𝓝 v) k k.measurableSet
+    k.measure_lt_top.ne (Subset.refl _) hc.continuousOn
     (fun x _ y _ => (diff x y).differentiableAt.differentiableWithinAt)
     dc.continuousOn).differentiableAt.differentiableWithinAt
+
+variable [MeasurableSpace E] [BorelSpace E] {K L : Set E}
+
+/-- Joint, complex holomorphy of the transform, including at the origin. -/
+theorem transform_entire (hK : Body K) : AnalyticOnNhd ℂ (exponentialTransform K) univ :=
+  transform_image_entire hK.compact (a := id) continuous_id
 
 def centeredTransform (K : Set E) (v : V) :=
   (volume.real K : ℂ)⁻¹ * exponentialTransform K v * Complex.exp (-(v (centre K)))

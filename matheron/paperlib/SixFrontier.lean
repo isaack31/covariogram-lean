@@ -68,18 +68,16 @@ def PlaneOverlap (K L A B : Set E₆) : Prop :=
   ¬ FixedSections A (directions B) ∧ ¬ FixedSections B (directions A) ∧
   ¬ SectionVolumeTest A (directions B) ∧ ¬ SectionVolumeTest B (directions A)
 
-/-- Preserve the common subsequence and both Fourier factors while
-passing to the geometric rank obstruction. -/
-theorem selected_six {K L : Set E₆} (hK : Body K) (hL : Body L)
+/-- The rank obstruction applies to the prescribed pair of rates.
+This lets subsequent arguments keep their original factors and charts. -/
+theorem Surface.SelectedRates.plane {K L : Set E₆} {hK : Body K} {hL : Body L}
+    {r s : C(E₆,ℝ)} (chosen : Surface.SelectedRates hK hL r s)
     (eq : covariogram K = covariogram L) (bad : ¬ Equivalent K L)
-    (failure : ¬ ProductPair K L) :
-    ∃ a b : C(E₆,ℝ), Surface.SelectedRates hK hL a b ∧
-      PlaneOverlap K L (summand a) (summand b) := by
+    (failure : ¬ ProductPair K L) : PlaneOverlap K L (summand r) (summand s) := by
   have lower (m : ℕ) (lo : 4 ≤ m) (hi : m < 6) : AllDirect m := by
     interval_cases m
     · exact allDirect_four
     · exact allDirect_five
-  obtain ⟨r,s,chosen⟩ := Surface.selected_rates (by decide) hK hL eq
   obtain ⟨U,T,c,sm,df,l,rt⟩ := chosen.rates.split
     (Surface.evenTests_of_covariogram hK hL eq) chosen.left chosen.right
     (Surface.strictTests (by decide) hK hL (by simpa using congrFun eq 0) bad)
@@ -95,8 +93,18 @@ theorem selected_six {K L : Set E₆} (hK : Body K) (hL : Body L)
     failure ((Direct.of_fixedSections hK h.sum h.diff h.left.2.1 f).productPair hK bad)
   have cb (f : FixedSections B (directions A)) :=
     failure ((Direct.of_fixedSections_right hK h.sum h.diff h.right.2.1 f).productPair hK bad)
-  exact ⟨r,s,chosen,h,by omega,by omega,by omega,a,b,ca,cb,
+  exact ⟨h,by omega,by omega,by omega,a,b,ca,cb,
     fun f => ca (f.fixed h.left.1 h.left.2.1),fun f => cb (f.fixed h.right.1 h.right.2.1)⟩
+
+/-- Preserve the common subsequence and both Fourier factors while
+passing to the geometric rank obstruction. -/
+theorem selected_six {K L : Set E₆} (hK : Body K) (hL : Body L)
+    (eq : covariogram K = covariogram L) (bad : ¬ Equivalent K L)
+    (failure : ¬ ProductPair K L) :
+    ∃ a b : C(E₆,ℝ), Surface.SelectedRates hK hL a b ∧
+      PlaneOverlap K L (summand a) (summand b) := by
+  obtain ⟨r,s,chosen⟩ := Surface.selected_rates (by decide) hK hL eq
+  exact ⟨r,s,chosen,chosen.plane eq bad failure⟩
 
 theorem six_frontier {K L : Set E₆} (hK : Body K) (hL : Body L)
     (eq : covariogram K = covariogram L) (bad : ¬ Equivalent K L)

@@ -1,5 +1,4 @@
 import LensEdges
-import Mathlib.Analysis.Normed.Module.Connected
 
 open Set Filter MeasureTheory
 open scoped Pointwise Topology
@@ -55,22 +54,21 @@ private theorem centre_unique {a b : Base} (ha : n ∈ centresAt D a) (hb : n �
     exact mul_left_cancel₀ ht.ne' (add_left_cancel e)
   exact Prod.ext (eq (ContinuousLinearMap.fst ℝ ℝ ℝ)) (eq (ContinuousLinearMap.snd ℝ ℝ ℝ))
 
-private theorem connected_real_test : IsConnected ({0}ᶜ : Set RealTest) := by
-  apply isConnected_compl_singleton_of_one_lt_rank
-  apply Module.one_lt_rank_of_one_lt_finrank
-  rw [← (LinearMap.toContinuousLinearMap : (Base →ₗ[ℝ] ℝ) ≃ₗ[ℝ] RealTest).finrank_eq,
-    Module.finrank_linearMap]
-  simp [Base,Module.finrank_prod]
-
-/-- For a polygon the centres attached to opposite faces glue across
-all nonzero directions, by connectedness of the punctured dual plane. -/
-theorem centre_of_faces (k : IsCompact D) (b : Convex ℝ D)
+/-- The centres of a polygon glue on an open half-plane of normals.
+Opposite directions then give the other half. Directions on the dividing
+line follow by continuity, without any hypothesis on those two faces. -/
+theorem centre_of_faces_off (k : IsCompact D) (b : Convex ℝ D)
     (full : (interior D).Nonempty) (poly : ∃ V : Set Base, V.Finite ∧ D = convexHull ℝ V)
-    (pairs : ∀ n : RealTest, n ≠ 0 → ∃ s : Base, ∀ x, x ∈ contacts D n ↔ s-x ∈ contacts D (-n)) :
+    {z : Base} (hn : 0 < n z)
+    (pairs : ∀ u : RealTest, 0 < u z → ∃ s : Base, ∀ x, x ∈ contacts D u ↔ s-x ∈ contacts D (-u)) :
     ∃ s : Base, ∀ x, x ∈ D ↔ s-x ∈ D := by
   obtain ⟨V,fin,shape⟩ := poly
   have ne := full.mono interior_subset
-  have cover (n : RealTest) (hn : n ≠ 0) : ∃ s, n ∈ centresAt D s := by
+  let R : Set RealTest := {u | 0 < u z}
+  have conn : IsPreconnected R :=
+    (convex_halfSpace_gt (f := fun m : RealTest => m z)
+      (by constructor <;> intros <;> simp) 0).isPreconnected
+  have cover (n : RealTest) (hn : 0 < n z) : ∃ s, n ∈ centresAt D s := by
     obtain ⟨s,sym⟩ := pairs n hn
     refine ⟨s,mem_interior_iff_mem_nhds.mpr ?_⟩
     filter_upwards [stable_peak fin shape ne n,continuous_neg.continuousAt.eventually
@@ -83,7 +81,6 @@ theorem centre_of_faces (k : IsCompact D) (b : Convex ℝ D)
     have t : u q ≤ u (s-p) := by simpa only [neg_apply,neg_le_neg_iff] using hq.2 (s-p) ((sym p).mp j).1
     rw [map_sub] at i t
     linarith
-  obtain ⟨n,hn⟩ := connected_real_test.nonempty
   obtain ⟨s,hs⟩ := cover n hn
   let U := ⋃ t : Base, ⋃ (_ : t ≠ s), centresAt D t
   have dis : Disjoint (centresAt D s) U := by
@@ -92,26 +89,59 @@ theorem centre_of_faces (k : IsCompact D) (b : Convex ℝ D)
     obtain ⟨t,ht⟩ := mem_iUnion.mp h
     obtain ⟨neq,g⟩ := mem_iUnion.mp ht
     exact neq (centre_unique g hu)
-  have both : ({0}ᶜ : Set RealTest) ⊆ centresAt D s ∪ U := by
+  have both : R ⊆ centresAt D s ∪ U := by
     intro u h
     obtain ⟨t,ht⟩ := cover u h
     by_cases same : t = s
     · exact Or.inl (same ▸ ht)
     · exact Or.inr (mem_iUnion.mpr ⟨t,mem_iUnion.mpr ⟨same,ht⟩⟩)
-  have global := connected_real_test.isPreconnected.subset_left_of_subset_union
+  have global := conn.subset_left_of_subset_union
     (show IsOpen (centresAt D s) from isOpen_interior)
     (isOpen_iUnion (fun _ => isOpen_iUnion (fun _ => isOpen_interior))) dis both ⟨n,hn,hs⟩
   have inv (x : Base) (hx : x ∈ D) : s-x ∈ D := by
+    have cmp (u : RealTest) (hu : u z ≠ 0) : ∃ a ∈ D, u (s-x) ≤ u a := by
+      rcases lt_or_gt_of_ne hu with lo | hi
+      · obtain ⟨p,hp,q,hq,e⟩ := interior_subset (global (a := -u) (by
+          change 0 < (-u) z
+          simpa using lo))
+        have g : u p ≤ u x := by simpa using hp.2 x hx
+        refine ⟨q,hq.1,?_⟩
+        simp only [neg_apply] at e
+        rw [map_sub]
+        linarith
+      obtain ⟨p,hp,q,hq,e⟩ := interior_subset (global (a := u) hi)
+      have g : u q ≤ u x := by simpa using hq.2 x hx
+      refine ⟨p,hp.1,?_⟩
+      rw [map_sub]
+      linarith
     by_contra no
     obtain ⟨u,t,lt,gt⟩ := geometric_hahn_banach_closed_point b k.isClosed no
-    have nz : u ≠ 0 := by
-      intro z
-      have l := (lt x hx).trans gt
-      simp [z] at l
-    obtain ⟨p,hp,q,hq,e⟩ := interior_subset (global (a := u) nz)
-    have g : u q ≤ u x := by simpa using hq.2 x hx
-    rw [map_sub,e] at gt
-    linarith only [lt p hp.1,gt,g]
+    by_cases hz : u z = 0
+    · obtain ⟨p,_,max⟩ := k.exists_isMaxOn ne n.continuous.continuousOn
+      have gap : ∀ᶠ c : ℝ in 𝓝[>] 0, t+c*n p < u (s-x) + c*n (s-x) := by
+        apply Eventually.filter_mono nhdsWithin_le_nhds
+        exact (isOpen_lt (show Continuous (fun c : ℝ => t+c*n p) by fun_prop)
+          (show Continuous (fun c : ℝ => u (s-x)+c*n (s-x)) by fun_prop)).eventually_mem
+          (by simpa using gt)
+      obtain ⟨c,hc,g⟩ := ((show ∀ᶠ c : ℝ in 𝓝[>] 0, 0 < c from self_mem_nhdsWithin).and gap).exists
+      obtain ⟨a,ha,e⟩ := cmp (u+c • n) (by
+        rw [add_apply,smul_apply,hz,zero_add,smul_eq_mul]
+        exact (mul_pos hc hn).ne')
+      rw [add_apply,add_apply,smul_apply,smul_apply,smul_eq_mul,smul_eq_mul] at e
+      exact g.not_ge (e.trans (add_le_add (lt _ ha).le (mul_le_mul_of_nonneg_left (max ha) hc.le)))
+    obtain ⟨a,ha,e⟩ := cmp u hz
+    exact e.not_gt ((lt a ha).trans gt)
   exact ⟨s,fun x => ⟨inv x,fun h => sub_sub_cancel s x ▸ inv _ h⟩⟩
+
+/-- For a polygon the centres attached to opposite faces glue across
+all nonzero directions, by the half-plane argument. -/
+theorem centre_of_faces (k : IsCompact D) (b : Convex ℝ D)
+    (full : (interior D).Nonempty) (poly : ∃ V : Set Base, V.Finite ∧ D = convexHull ℝ V)
+    (pairs : ∀ n : RealTest, n ≠ 0 → ∃ s : Base, ∀ x, x ∈ contacts D n ↔ s-x ∈ contacts D (-n)) :
+    ∃ s : Base, ∀ x, x ∈ D ↔ s-x ∈ D := by
+  apply centre_of_faces_off k b full poly (n := ContinuousLinearMap.fst ℝ ℝ ℝ) (z := (1,0))
+    (show (0:ℝ) < 1 from zero_lt_one)
+  intro u hu
+  exact pairs u (by intro h; simp [h] at hu)
 
 end Matheron.Fibre.Modes.Horizontal

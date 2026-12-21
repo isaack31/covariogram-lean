@@ -140,30 +140,90 @@ theorem firstAbove_cut {P : ℕ → ℝ} {t : ℝ} (h : OrderedThreshold P t) :
 def radialCount (ν : ℕ → Measure (ℂ ⊕ Unit)) (a : ℕ → ℝ) (ε : ℝ)
     (z : ℂ) (n : ℕ) := firstAbove (potential ν a ε z n) (n : ℝ)
 
-/-- The potentials in the count are the normalized logarithmic integrals.
-Finiteness on a line with infinitely many zeros is used only before
-smoothing. No logarithmic energy bound for μ occurs in the hypotheses. -/
-theorem finite_radial {μ : Measure ℂ} [IsProbabilityMeasure μ] [NullSingletonClass μ]
-    (zeros : ℂ → Set ℂ) (ν : ℕ → Measure (ℂ ⊕ Unit)) (a : ℕ → ℝ)
-    {ε : ℝ} (hε : 0 < ε) (mass : ∀ k, ν k univ = (k : ℝ≥0∞))
-    {c : ℕ} (hc : 0 < c) {C r : ℝ} (hC : 0 ≤ C) (hr : 0 < r)
-    (data : ComparisonControl μ (radialCount ν a ε) ν c C r)
-    (valid : ∀ᵐ z ∂μ, ∀ n : ℕ, OrderedThreshold (potential ν a ε z n) (n : ℝ))
-    (raw : ∀ᵐ z ∂μ, (zeros z).Infinite → ∀ k, Integrable (poleKernel z 0) (ν k)) :
-    ∀ᵐ z ∂μ, (zeros z).Finite := by
-  refine finite_lines zeros (potential ν a ε) (radialCount ν a ε) ν mass hc hC hr data
-    (valid.mono fun z hz n => firstAbove_cut (hz n)) ?_
-  filter_upwards [raw,ae_avoid_poles ν mass] with z hz off
-  intro inf k
-  have : IsFiniteMeasure (ν k) := ⟨by rw [mass]; exact ENNReal.natCast_lt_top k⟩
-  let δ (n : ℕ) := ε * Real.exp (-(n : ℝ))
-  have pos (n : ℕ) : 0 < δ n := mul_pos hε (Real.exp_pos _)
-  have top (n : ℕ) : δ n ≤ δ 0 := by
-    apply mul_le_mul_of_nonneg_left _ hε.le
-    exact Real.exp_le_exp.mpr (neg_le_neg (by simp))
+/-- The paper's first crossing supplies the strict inequality at each date.
+For this direction no monotonicity of the differences is needed. -/
+theorem radialCount_crosses (ν : ℕ → Measure (ℂ ⊕ Unit)) (a : ℕ → ℝ)
+    (ε : ℝ) (z : ℂ) (n : ℕ)
+    (h : ∃ k : ℕ, (n:ℝ) < potential ν a ε z n k - potential ν a ε z n (k+1)) :
+    (n:ℝ) < potential ν a ε z n (radialCount ν a ε z n) -
+      potential ν a ε z n (radialCount ν a ε z n + 1) :=
+  Nat.sInf_mem (s := {k : ℕ | (n:ℝ) < potential ν a ε z n k - potential ν a ε z n (k+1)}) h
+
+/-- A fixed truncated potential grows sublinearly away from atoms.
+Subtract the kernel at the initial scale before dividing by time.
+No integrability of the untruncated logarithm is needed. -/
+theorem potential_sublinear (ν : ℕ → Measure (ℂ ⊕ Unit)) (a : ℕ → ℝ)
+    {ε : ℝ} (hε : 0 < ε) (k : ℕ) [IsFiniteMeasure (ν k)] {z : ℂ}
+    (off : ∀ᵐ w ∂(ν k), w ≠ Sum.inl z) :
+    Tendsto (fun n : ℕ => potential ν a ε z n k / (n:ℝ)) atTop (𝓝 0) := by
+  let δ (n : ℕ) := ε * Real.exp (-(n:ℝ))
+  let F (n : ℕ) (w : ℂ ⊕ Unit) := (poleKernel z (δ n) w - poleKernel z ε w) / (n:ℝ)
+  have big : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   have lim : Tendsto δ atTop (𝓝 0) := by
     simpa only [δ,Function.comp_def,mul_zero] using
-      (Real.tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop).const_mul ε
-  exact ⟨_,(poleKernel_limit pos top lim (hz inf k) (off k)).const_add (a k)⟩
+      (Real.tendsto_exp_neg_atTop_nhds_zero.comp big).const_mul ε
+  have int (n : ℕ) := integrable_poleKernel (ν k) z (show 0 < δ n from mul_pos hε (Real.exp_pos _))
+  have base := integrable_poleKernel (ν k) z hε
+  have dct : Tendsto (fun n => ∫ w, F n w ∂(ν k)) atTop (𝓝 (∫ _w, (0:ℝ) ∂(ν k))) := by
+    refine tendsto_integral_of_dominated_convergence (μ := ν k) (F := F)
+      (fun _ => (1:ℝ)) (fun n => (((int n).sub base).div_const (n:ℝ)).aestronglyMeasurable)
+      (integrable_const _) ?_ ?_
+    · intro n
+      refine Eventually.of_forall ?_
+      rintro (w|w)
+      · by_cases hn : n = 0
+        · simp [F,hn]
+        have p : 0 < (n:ℝ) := by positivity
+        unfold F
+        rw [Real.norm_eq_abs,abs_div,abs_of_pos p,div_le_iff₀ p,one_mul]
+        simp only [poleKernel,Sum.elim_inl,sub_sub_sub_cancel_right]
+        simpa [δ,abs_of_pos p] using kernel_move_exp z z w hε (n:ℝ) 0
+      · simp [F,poleKernel]
+    · filter_upwards [off] with w hw
+      have h : Tendsto (fun n : ℕ => (poleKernel z 0 w - poleKernel z ε w) / (n:ℝ))
+          atTop (𝓝 0) := tendsto_const_nhds.div_atTop big
+      refine h.congr' ?_
+      rcases w with w | w
+      · have hd : 0 < dist z w := dist_pos.mpr (fun e => hw (congrArg Sum.inl e.symm))
+        filter_upwards [lim.eventually (gt_mem_nhds hd)] with n hn
+        have lt : δ n < dist z w := hn
+        simp only [F,poleKernel,Sum.elim_inl,max_eq_right hd.le,max_eq_right lt.le]
+      · exact Eventually.of_forall fun _ => rfl
+  rw [integral_zero] at dct
+  have const : Tendsto (fun n : ℕ => (a k + ∫ w, poleKernel z ε w ∂(ν k)) / (n:ℝ))
+      atTop (𝓝 0) := tendsto_const_nhds.div_atTop big
+  have finish := const.add dct
+  rw [add_zero] at finish
+  refine finish.congr' (Eventually.of_forall fun n => ?_)
+  simp only [F,integral_div,integral_sub (int n) base,potential,δ]
+  ring
+
+/-- It suffices to cross the threshold infinitely often at the controlled
+index on each infinite line. Neither ordering nor a first crossing is required. -/
+theorem finite_radial {μ : Measure ℂ} [IsProbabilityMeasure μ] [NullSingletonClass μ]
+    (zeros : ℂ → Set ℂ) (ν : ℕ → Measure (ℂ ⊕ Unit)) (a : ℕ → ℝ) (M : ℂ → ℕ → ℕ)
+    {ε : ℝ} (hε : 0 < ε) (mass : ∀ k, ν k univ = (k : ℝ≥0∞))
+    {c : ℕ} (hc : 0 < c) {C r : ℝ} (hC : 0 ≤ C) (hr : 0 < r)
+    (data : ComparisonControl μ M ν c C r)
+    (cut : ∀ᵐ z ∂μ, (zeros z).Infinite → ∃ᶠ n : ℕ in atTop,
+      (n:ℝ) < potential ν a ε z n (M z n) - potential ν a ε z n (M z n + 1)) :
+    ∀ᵐ z ∂μ, (zeros z).Finite := by
+  filter_upwards [no_escape μ M ν mass hc hC hr data,ae_avoid_poles ν mass,cut] with z bd off freq
+  by_contra inf
+  obtain ⟨B,hB⟩ := bd
+  let P := potential ν a ε z
+  have sub (k : ℕ) : Tendsto (fun n : ℕ => P n k / (n:ℝ)) atTop (𝓝 0) := by
+    have : IsFiniteMeasure (ν k) := ⟨by rw [mass]; exact ENNReal.natCast_lt_top k⟩
+    exact potential_sublinear ν a hε k (off k)
+  have point (k : ℕ) : ∀ᶠ n : ℕ in atTop, P n k - P n (k+1) ≤ n := by
+    have h := (sub k).sub (sub (k+1))
+    rw [sub_zero] at h
+    filter_upwards [h.eventually (gt_mem_nhds zero_lt_one),eventually_gt_atTop (0:ℕ)] with n hn pn
+    change P n k / (n:ℝ) - P n (k+1) / (n:ℝ) < 1 at hn
+    rw [← sub_div,div_lt_iff₀ (by positivity : 0 < (n:ℝ)),one_mul] at hn
+    exact hn.le
+  have all := (eventually_all_finset (Finset.range (B+1))).mpr (fun k _ => point k)
+  obtain ⟨n,big,small⟩ := ((freq inf).and_eventually all).exists
+  exact big.not_ge (small _ (Finset.mem_range.mpr (Nat.lt_succ_of_le (hB n))))
 
 end Matheron.Contact

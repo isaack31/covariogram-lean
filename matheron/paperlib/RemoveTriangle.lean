@@ -10,7 +10,7 @@ variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] {P Q : Set V} {r : V →ₗ[ℝ] V}
 
 omit [FiniteDimensional ℝ V] in
-private theorem cancel_eq (hp : IsCompact P) (vp : Convex ℝ P) (hq : IsCompact Q)
+theorem cancel_eq (hp : IsCompact P) (vp : Convex ℝ P) (hq : IsCompact Q)
     (nq : Q.Nonempty) {S : Set V} (hs : IsCompact S) (vs : Convex ℝ S)
     (h : P+Q = S+Q) : P = S :=
   Subset.antisymm (cancel_subset hs vs hq nq h.le) (cancel_subset hp vp hq nq h.ge)

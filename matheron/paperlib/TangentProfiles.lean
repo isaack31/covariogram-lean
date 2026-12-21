@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -103,13 +104,12 @@ theorem cap_concavity {V : Type*} [MeasurableSpace V] {μ : Measure V}
     hi (a * x + b * y) v - lo (a * x + b * y) v
   linarith only [lower, upper]
 
-/-- Nonvanishing of the curvature representation of the endpoint
-transform, including imaginary arguments. The measure can be infinite. -/
-theorem cap_nonvanishing {κ : Measure ℝ} {z : ℂ} {m : ℝ}
-    (hm : 0 < m) (hz : z ≠ 0) (hr : 0 ≤ z.re)
+private theorem cap_zero_ae {κ : Measure ℝ} {z : ℂ} {m : ℝ}
+    (hm : 0 ≤ m) (hr : 0 ≤ z.re)
     (support : ∀ᵐ s ∂κ, 0 ≤ s)
-    (int : Integrable (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) κ) :
-    z * m + (∫ s : ℝ, 1 - Complex.exp (-(s : ℂ) * z) ∂κ) ≠ 0 := by
+    (int : Integrable (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) κ)
+    (zero : z * m + (∫ s : ℝ, 1 - Complex.exp (-(s : ℂ) * z) ∂κ) = 0) :
+    (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) =ᵐ[κ] (fun _ => 0) := by
   let f (s : ℝ) := 1 - Complex.exp (-(s : ℂ) * z)
   have bound : ∀ᵐ s ∂κ, ‖1 - f s‖ ≤ 1 := by
     filter_upwards [support] with s hs
@@ -122,25 +122,111 @@ theorem cap_nonvanishing {κ : Measure ℝ} {z : ℂ} {m : ℝ}
     have h := (le_abs_self _).trans ((Complex.abs_re_le_norm (1 - f s)).trans hs)
     rw [Complex.sub_re, Complex.one_re] at h
     linarith
-  intro zero
   change z * m + (∫ s, f s ∂κ) = 0 at zero
   have re := congrArg Complex.re zero
   have eq : (∫ s, (f s).re ∂κ) = (∫ s, f s ∂κ).re := integral_re int
   rw [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, sub_zero, Complex.zero_re, ← eq] at re
   have tiny : (∫ s, (f s).re ∂κ) = 0 := by
-    linarith only [re, mul_nonneg hr hm.le, integral_nonneg_of_ae nn]
+    linarith only [re, mul_nonneg hr hm, integral_nonneg_of_ae nn]
   have fi : Integrable f κ := int
   have ae := (integral_eq_zero_iff_of_nonneg_ae nn fi.re).mp tiny
-  have vanish : f =ᵐ[κ] (fun _ => 0) := by
-    filter_upwards [ae, bound] with s hs b
-    change (f s).re = 0 at hs
-    have sq := pow_le_pow_left₀ (norm_nonneg _) b 2
-    rw [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-      Complex.one_re, Complex.one_im, hs] at sq
-    exact Complex.ext hs (show (f s).im = 0 by nlinarith)
+  change f =ᵐ[κ] (fun _ => 0)
+  filter_upwards [ae, bound] with s hs b
+  change (f s).re = 0 at hs
+  have sq := pow_le_pow_left₀ (norm_nonneg _) b 2
+  rw [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    Complex.one_re, Complex.one_im, hs] at sq
+  exact Complex.ext hs (show (f s).im = 0 by nlinarith)
+
+/-- Nonvanishing of the curvature representation of the endpoint
+transform, including imaginary arguments. The measure can be infinite. -/
+theorem cap_nonvanishing {κ : Measure ℝ} {z : ℂ} {m : ℝ}
+    (hm : 0 < m) (hz : z ≠ 0) (hr : 0 ≤ z.re)
+    (support : ∀ᵐ s ∂κ, 0 ≤ s)
+    (int : Integrable (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) κ) :
+    z * m + (∫ s : ℝ, 1 - Complex.exp (-(s : ℂ) * z) ∂κ) ≠ 0 := by
+  intro zero
+  have vanish := cap_zero_ae hm.le hr support int zero
   rw [integral_congr_ae vanish, integral_zero, add_zero] at zero
   exact mul_ne_zero hz (Complex.ofReal_ne_zero.mpr hm.ne') zero
+
+/-- For a zero intercept, one strict bend below unit depth excludes a
+zero on the closed right half of the punctured unit disk. The curvature
+measure may have infinite mass or atoms, including an atom at zero. -/
+theorem cap_nonvanishing_of_bend {κ : Measure ℝ} {z : ℂ} {u : ℝ}
+    (hu : 0 < u) (small : u ≤ 1) (hz : z ≠ 0) (hr : 0 ≤ z.re) (unit : ‖z‖ ≤ 1)
+    (support : ∀ᵐ s ∂κ, 0 ≤ s)
+    (bend : u * (∫ s : ℝ, min 1 s ∂κ) < ∫ s : ℝ, min u s ∂κ) :
+    (∫ s : ℝ, 1 - Complex.exp (-(s : ℂ) * z) ∂κ) ≠ 0 := by
+  have pos : 0 < ∫ s : ℝ, min u s ∂κ := by
+    refine lt_of_le_of_lt (mul_nonneg hu.le (integral_nonneg_of_ae ?_)) bend
+    filter_upwards [support] with s hs
+    exact le_min zero_le_one hs
+  have finite : Integrable (fun s : ℝ => min u s) κ := by
+    by_contra no
+    exact pos.ne' (integral_undef no)
+  have int : Integrable (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) κ := by
+    have cont : Continuous (fun s : ℝ => 1 - Complex.exp (-(s : ℂ) * z)) := by fun_prop
+    refine (finite.const_mul (2/u)).mono' cont.aestronglyMeasurable ?_
+    filter_upwards [support] with s hs
+    change ‖1 - Complex.exp (-(s : ℂ) * z)‖ ≤ 2/u * min u s
+    rcases le_total u s with le | le
+    · rw [min_eq_left le,div_mul_cancel₀ _ hu.ne']
+      have e : ‖Complex.exp (-(s : ℂ) * z)‖ ≤ 1 := by
+        rw [Complex.norm_exp, Real.exp_le_one_iff, Complex.mul_re, Complex.neg_re,
+          Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, neg_zero, zero_mul, sub_zero]
+        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs) hr
+      exact (norm_sub_le _ _).trans (by rw [norm_one]; linarith)
+    · rw [min_eq_right le,norm_sub_rev]
+      have norm : ‖-(s : ℂ) * z‖ ≤ s := by
+        rw [norm_mul,norm_neg,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hs]
+        exact mul_le_of_le_one_right hs unit
+      refine (Complex.norm_exp_sub_one_le (norm.trans (le.trans small))).trans ?_
+      exact mul_le_mul ((le_div_iff₀ hu).mpr (by linarith)) norm (norm_nonneg _) (by positivity)
+  intro zero
+  have ae := cap_zero_ae (m := 0) le_rfl hr support int (by simpa using zero)
+  have eq : (fun s : ℝ => min u s) =ᵐ[κ] (fun s => u * min 1 s) := by
+    filter_upwards [support,ae] with s hs h
+    rcases le_or_gt 1 s with big | lt
+    · rw [min_eq_left (small.trans big),min_eq_left big,mul_one]
+    let w := -(s : ℂ) * z
+    have norm : ‖w‖ ≤ 1 := by
+      rw [show w = -(s : ℂ) * z by rfl,norm_mul,norm_neg,Complex.norm_real,
+        Real.norm_eq_abs,abs_of_nonneg hs]
+      exact (mul_le_of_le_one_right hs unit).trans lt.le
+    have bounds := abs_le.mp ((Complex.abs_im_le_norm w).trans norm)
+    have exp : Complex.exp w = Complex.exp 0 := by
+      rw [Complex.exp_zero]
+      exact (sub_eq_zero.mp h).symm
+    have e := Complex.exp_inj_of_neg_pi_lt_of_le_pi
+      (by linarith [Real.two_le_pi] : -Real.pi < w.im)
+      (by linarith [Real.two_le_pi]) (by simp [Real.pi_pos]) (by simp [Real.pi_pos.le]) exp
+    have sz := (mul_eq_zero.mp (show -(s : ℂ) * z = 0 from e)).resolve_right hz
+    have sz' : s = 0 := by simpa using sz
+    rw [sz',min_eq_right hu.le,min_eq_right zero_le_one,mul_zero]
+  have same := integral_congr_ae eq
+  rw [integral_const_mul] at same
+  exact bend.ne same.symm
+
+/-- A single lower test and a unit-depth upper bound give the strict
+bend required in the zero-intercept case of the reduced test. -/
+theorem reduced_cap {κ : Measure ℝ} {z : ℂ} {V c C : ℝ}
+    (hv : 2 ≤ V) (gap : C < V*c) (hz : z ≠ 0) (hr : 0 ≤ z.re) (unit : ‖z‖ ≤ 1)
+    (support : ∀ᵐ s ∂κ, 0 ≤ s)
+    (top : (∫ s : ℝ, min 1 s ∂κ) ≤ C)
+    (bottom : c/V^8 ≤ ∫ s : ℝ, min (1/V^9) s ∂κ) :
+    (∫ s : ℝ, 1 - Complex.exp (-(s : ℂ) * z) ∂κ) ≠ 0 := by
+  have one : 1 ≤ V := by linarith
+  have p := zero_lt_one.trans_le one
+  refine cap_nonvanishing_of_bend (u := 1/V^9) (by positivity)
+    ((div_le_iff₀ (by positivity)).mpr (by rw [one_mul]; exact one_le_pow₀ one))
+    hz hr unit support ?_
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left top (by positivity)) (lt_of_lt_of_le ?_ bottom)
+  rw [one_div,inv_mul_eq_div,div_lt_div_iff₀ (by positivity) (by positivity)]
+  calc
+    _ < (V*c)*V^8 := mul_lt_mul_of_pos_right gap (by positivity)
+    _ = _ := by ring
 
 /-- For a measure on pairs, take d to be their angular distance on
 a short arc. An integrable logarithm makes the dyadic costs summable.

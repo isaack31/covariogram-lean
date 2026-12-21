@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: "For mathematical results, please cite the relevant preprint listed below. Cite this archive for the Lean proofs."
-title: "Covariograms of convex bodies in Lean 4"
+title: "Covariograms of convex bodies in Lean 4 — Product classification through dimension six and a sharp diameter bound"
 type: software
 authors:
   - family-names: "BUNEL HORRIERE"
     given-names: "Emile"
-version: "1.0.0"
-date-released: 2026-12-14
+version: "2.0.0"
+date-released: 2026-12-21
+doi: "10.5281/zenodo.25500912"
 repository-code: "https://github.com/isaack31/covariogram-lean"
 keywords:
   - covariogram
@@ -19,7 +20,7 @@ references:
       - family-names: "BUNEL HORRIERE"
         given-names: "Emile"
     year: 2026
-    notes: "Research preprint, 14 December 2026. A proposed proof in dimension six, with partial formalization."
+    notes: "Research preprint, 21 December 2026. Corollary 59 is on page 105 of the short edition and page 134 of the extended edition."
   - type: unpublished
     title: "A sharp diameter bound for covariogram ambiguity"
     authors:

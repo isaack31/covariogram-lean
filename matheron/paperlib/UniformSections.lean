@@ -47,6 +47,19 @@ theorem Splits.of_sum (hK : Body K) (sum : K = P+Q)
     fix (Submodule.subset_span ⟨x,hx,u,hu,rfl⟩),kill (q (Submodule.subset_span ⟨y,hy,v,hv,rfl⟩))]
   rw [add_zero,add_right_comm,add_comm u,sub_add_cancel]
 
+theorem Splits.of_copies (hK : Body K) (sum : K = P+Q) (q : directions Q ≤ S)
+    (v : Convex ℝ P) (nz : S ≠ ⊥) (nt : S ≠ ⊤) {C : Set E} (c0 : 0 ∈ C)
+    (kc : IsCompact C) (sub : C ⊆ S)
+    (tr : ∀ x ∈ P, ∃ t, {z | z ∈ P ∧ z-x ∈ S} = {t} + C) : Splits K := by
+  obtain ⟨R,p,d⟩ := section_graph v c0 kc sub tr
+  rw [p,add_assoc] at sum
+  apply Splits.of_sum hK sum _ d nz nt
+  apply Submodule.span_le.mpr
+  rintro _ ⟨_,⟨a,ha,x,hx,rfl⟩,_,⟨b,hb,y,hy,rfl⟩,rfl⟩
+  change a+x-(b+y) ∈ S
+  rw [show a+x-(b+y) = (a-b)+(x-y) by abel]
+  exact S.add_mem (S.sub_mem (sub ha) (sub hb)) (q (Submodule.subset_span ⟨x,hx,y,hy,rfl⟩))
+
 variable [FiniteDimensional ℝ E]
 
 theorem TranslatedSections.splits (f : TranslatedSections P S)
@@ -63,14 +76,7 @@ theorem TranslatedSections.splits (f : TranslatedSections P S)
     refine ⟨x+u,?_⟩
     rw [section_coset P S hx,hu,image_add,image_singleton,← add_assoc,singleton_add_singleton]
     rfl
-  obtain ⟨R,p,d⟩ := section_graph v c0 kc sub tr
-  rw [p,add_assoc] at sum
-  apply Splits.of_sum hK sum _ d nz nt
-  apply Submodule.span_le.mpr
-  rintro _ ⟨_,⟨a,ha,x,hx,rfl⟩,_,⟨b,hb,y,hy,rfl⟩,rfl⟩
-  change a+x-(b+y) ∈ S
-  rw [show a+x-(b+y) = (a-b)+(x-y) by abel]
-  exact S.add_mem (S.sub_mem (sub ha) (sub hb)) (q (Submodule.subset_span ⟨x,hx,y,hy,rfl⟩))
+  exact Splits.of_copies hK sum q v nz nt c0 kc sub tr
 
 variable [MeasurableSpace E] [BorelSpace E]
 

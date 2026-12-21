@@ -1,4 +1,4 @@
-import ProjectedExcess
+import FaceTilt
 import ScaleGap
 
 /-! Compare two genuine thickenings of the same family of sections.
@@ -55,8 +55,6 @@ theorem split_of_nested_scales (hK : Body K) (sum : K = P+Q)
     {a b : ℝ} (hb : 0 < b) (ab : b < a) (ha : a ≤ 1)
     (rat : ∃ U V : ℝ[X], (∀ t, V.eval t ≠ 0) ∧ ∀ t,
       U.eval t / V.eval t = scaleMean P p T u a t / scaleMean P p T u b t)
-    (par : ∀ t, scaleMean P p T u a (-t) / scaleMean P p T u b (-t) =
-      scaleMean P p T u a t / scaleMean P p T u b t)
     (la : Tendsto (scaleMean P p T u a) atTop (𝓝 (volume.real T)))
     (lb : Tendsto (scaleMean P p T u b) atTop (𝓝 (volume.real T))) :
     Splits (K-K) := by
@@ -76,9 +74,33 @@ theorem split_of_nested_scales (hK : Body K) (sum : K = P+Q)
     split | ⟨r,hr,bound⟩
   · exact split
   obtain ⟨U,V,nz,id⟩ := rat
-  have flat := Edge.even_gap nz id par hc la lb
   have it (s : ℝ) : IntegrableOn (baseArea P p (s • T)) (p '' P) := by
     simpa only [sub_zero] using excess_integrable k (kt.smul s) ker 0
+  have gap (s : ℝ) :
+      (a-b)^2 * tiltedMean (p '' P) u (fun y => baseArea P p Z y - volume.real T) s ≤
+        scaleMean P p T u a s - scaleMean P p T u b s := by
+    refine tilted_gap base hi (it ((1-a)/a)) (it ((1-b)/b)) (a := a) (b := b) u s ?_
+    rintro _ ⟨x,hx,rfl⟩
+    rw [baseArea_eq ker x hx,plain,baseArea_eq ker x hx,baseArea_eq ker x hx]
+    exact Mean.plane_scale_gap d (section_compact k (commonPlane P Q) x) (section_convex v (commonPlane P Q) x)
+      ⟨0,by simpa [sectionAt] using hx⟩ kt vt nt (inside x hx) hb ab ha
+  have ord (t : ℝ) : 1 ≤ scaleMean P p T u a t / scaleMean P p T u b t := by
+    have pb : 0 < scaleMean P p T u b t := by
+      apply hc.trans_le
+      rw [scaleMean,mul_comm]
+      apply (div_le_iff₀ (sq_pos_of_pos hb)).mp
+      refine tilted_mono_const base u (it ((1-b)/b)) ?_ t
+      rintro _ ⟨x,hx,rfl⟩
+      obtain ⟨z,hz⟩ := inside x hx
+      rw [baseArea_eq ker x hx,div_le_iff₀ (sq_pos_of_pos hb),mul_comm]
+      exact Mean.scale_lower d (section_compact k _ x) kt vt hz hb (ab.le.trans ha)
+    apply (one_le_div pb).mpr
+    apply sub_nonneg.mp
+    refine le_trans (mul_nonneg (sq_nonneg _) (tilted_mono_const base u hi ?_ t)) (gap t)
+    rintro _ ⟨x,hx,rfl⟩
+    rw [baseArea_eq ker x hx]
+    exact sub_nonneg.mpr (lo x hx)
+  have flat := Edge.ordered_gap nz id ord hc la lb
   have pos := mul_pos (sq_pos_of_pos (sub_pos.mpr ab)) hr
   exfalso
   apply pos.not_ge
@@ -87,10 +109,6 @@ theorem split_of_nested_scales (hK : Body K) (sum : K = P+Q)
   refine (mul_le_mul_of_nonneg_left h (sq_nonneg (a-b))).trans ?_
   rw [mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ hs
-  refine tilted_gap base hi (it ((1-a)/a)) (it ((1-b)/b)) (a := a) (b := b) u s ?_
-  rintro _ ⟨x,hx,rfl⟩
-  rw [baseArea_eq ker x hx,plain,baseArea_eq ker x hx,baseArea_eq ker x hx]
-  exact Mean.plane_scale_gap d (section_compact k (commonPlane P Q) x) (section_convex v (commonPlane P Q) x)
-    ⟨0,by simpa [sectionAt] using hx⟩ kt vt nt (inside x hx) hb ab ha
+  exact gap s
 
 end Matheron.Boundary

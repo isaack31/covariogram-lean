@@ -36,33 +36,44 @@ private theorem pair_shift {C : Set F} (h : IsCompact C) (v : F →L[ℝ] ℂ) (
 
 variable [FiniteDimensional ℝ F]
 
+theorem linear_laplace_pos (e : E ≃L[ℝ] F) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {P : Set E}, IsCompact P → ∀ u : F →L[ℝ] ℂ,
+      exponentialTransform P (u.comp e.toContinuousLinearMap) = (c:ℂ) * laplace (e '' P) u := by
+  let μ := (volume : Measure E).map e
+  let : μ.IsAddHaarMeasure := e.isAddHaarMeasure_map volume
+  let a := μ.addHaarScalarFactor volume
+  have hp : (0 : ℝ≥0) < a := addHaarScalarFactor_pos_of_isAddHaarMeasure _ _
+  refine ⟨a,hp,?_⟩
+  intro P k u
+  have hc := k.image e.continuous
+  have H := setIntegral_map (μ := volume) (g := e) hc.measurableSet
+    (f := fun y => Complex.exp (u y)) (u.continuous.cexp.aestronglyMeasurable)
+    e.continuous.measurable.aemeasurable
+  rw [Set.preimage_image_eq _ e.injective,
+    show (volume : Measure E).map e = a • (volume : Measure F) from
+      isAddLeftInvariant_eq_smul μ volume,
+    Measure.restrict_smul,integral_smul_nnreal_measure,NNReal.smul_def,Complex.real_smul] at H
+  exact H.symm
+
+theorem linear_laplace (e : E ≃L[ℝ] F) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ {P : Set E}, IsCompact P → ∀ u : F →L[ℝ] ℂ,
+      exponentialTransform P (u.comp e.toContinuousLinearMap) = c * laplace (e '' P) u := by
+  obtain ⟨c,pos,eq⟩ := linear_laplace_pos e
+  exact ⟨c,by exact_mod_cast pos.ne',eq⟩
+
 private theorem affine_pair (e : E ≃L[ℝ] F) :
     ∃ c : ℂ, c ≠ 0 ∧ ∀ {P : Set E}, Body P → ∀ (s : F) (v : F →L[ℝ] ℂ),
       exponentialTransform P (v.comp e.toContinuousLinearMap) *
         exponentialTransform P (-(v.comp e.toContinuousLinearMap)) =
           c * pair ((fun x => e x - s) '' P) v := by
-  let μ := (volume : Measure E).map e
-  let : μ.IsAddHaarMeasure := e.isAddHaarMeasure_map volume
-  let a := μ.addHaarScalarFactor volume
-  have hp : (0 : ℝ≥0) < a := addHaarScalarFactor_pos_of_isAddHaarMeasure _ _
-  have hn : (a : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
-  refine ⟨(a:ℂ)*(a:ℂ),mul_ne_zero hn hn,?_⟩
+  obtain ⟨a,hn,I⟩ := linear_laplace e
+  refine ⟨a*a,mul_ne_zero hn hn,?_⟩
   intro P hP s v
   have hc := hP.compact.image e.continuous
-  have I (u : F →L[ℝ] ℂ) :
-      exponentialTransform P (u.comp e.toContinuousLinearMap) = (a:ℂ) * laplace (e '' P) u := by
-    have H := setIntegral_map (μ := volume) (g := e) hc.measurableSet
-      (f := fun y => Complex.exp (u y)) (u.continuous.cexp.aestronglyMeasurable)
-      e.continuous.measurable.aemeasurable
-    rw [Set.preimage_image_eq _ e.injective,
-      show (volume : Measure E).map e = a • (volume : Measure F) from
-        isAddLeftInvariant_eq_smul μ volume,
-      Measure.restrict_smul,integral_smul_nnreal_measure,NNReal.smul_def,Complex.real_smul] at H
-    exact H.symm
   have eq : (fun x => e x - s) '' P = (fun y => y - s) '' (e '' P) := by
     rw [image_image]
-  rw [eq,pair_shift hc,pair,← mul_mul_mul_comm,I v,
-    show -(v.comp e.toContinuousLinearMap) = (-v).comp e.toContinuousLinearMap from rfl,I]
+  rw [eq,pair_shift hc,pair,← mul_mul_mul_comm,I hP.compact v,
+    show -(v.comp e.toContinuousLinearMap) = (-v).comp e.toContinuousLinearMap from rfl,I hP.compact]
 
 /-- A common linear chart with independent translations preserves the
 covariogram comparison. The target carries any chosen Haar measure. -/

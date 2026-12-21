@@ -46,33 +46,27 @@ private theorem spectral (hK : Body K) (ξ : E) :
     by_cases hx : x ∈ K <;> simp [tilted,unit,hx,Tilt]
   rw [h]
 
-private theorem product_sq (K : Set E) (ξ : E) :
+theorem fourier_conj (K : Set E) (ξ : E) :
+    exponentialTransform K (Liu.point (-ξ) 0) = conj (exponentialTransform K (Liu.point ξ 0)) := by
+  rw [Liu.point_bar,exponentialTransform,exponentialTransform,← integral_conj]
+  apply integral_congr_ae
+  filter_upwards with x
+  rw [Liu.bar_apply,Complex.exp_conj]
+
+theorem product_sq (K : Set E) (ξ : E) :
     let v := Liu.point ξ 0
     exponentialTransform K v * exponentialTransform K (-v) =
       (‖exponentialTransform K v‖ ^ 2 : ℝ) := by
-  intro v
-  have id : -v = Liu.bar v := by
-    rw [← Liu.point_bar,← Liu.point_reflect,neg_zero]
-  have conj_eq : exponentialTransform K (-v) = conj (exponentialTransform K v) := by
-    rw [id,exponentialTransform,exponentialTransform,← integral_conj]
-    apply integral_congr_ae
-    filter_upwards with x
-    rw [Liu.bar_apply,Complex.exp_conj]
-  rw [conj_eq,Complex.mul_conj',Complex.ofReal_pow]
+  dsimp only
+  rw [← Liu.point_reflect,neg_zero,fourier_conj,Complex.mul_conj',Complex.ofReal_pow]
 
 end Exit
 
-/-- Recover equality at every displacement from the entire product identity
-by applying Plancherel to translated differences of the two indicators. -/
-theorem covariogram_iff_exponential_product (hK : Body K) (hL : Body L) :
-    covariogram K = covariogram L ↔ ∀ v, exponentialTransform K v * exponentialTransform K (-v) =
-      exponentialTransform L v * exponentialTransform L (-v) := by
-  refine ⟨exponential_product_of_covariogram hK hL,fun eq => ?_⟩
-  have norms (ξ : E) :
-      ‖exponentialTransform K (Liu.point ξ 0)‖ = ‖exponentialTransform L (Liu.point ξ 0)‖ := by
-    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-    exact Complex.ofReal_injective
-      ((Exit.product_sq K ξ).symm.trans ((eq _).trans (Exit.product_sq L ξ)))
+/-- Equal Fourier moduli suffice at every displacement by Plancherel
+applied to translated differences of the two indicators. -/
+theorem covariogram_of_fourier (hK : Body K) (hL : Body L)
+    (norms : ∀ ξ, ‖exponentialTransform K (Liu.point ξ 0)‖ =
+      ‖exponentialTransform L (Liu.point ξ 0)‖) : covariogram K = covariogram L := by
   have vol : volume.real K = volume.real L := by
     simpa [Liu.point_zero,exponentialTransform,Complex.real_smul,
       Real.norm_of_nonneg measureReal_nonneg] using norms 0
@@ -85,5 +79,21 @@ theorem covariogram_iff_exponential_product (hK : Body K) (hL : Body L) :
     ne_of_lt (lt_of_le_of_lt (measure_mono (show overlap P a ⊆ P from fun _ hx => hx.1))
       h.compact.measure_lt_top)
   exact (ENNReal.toReal_eq_toReal_iff' (fin hK) (fin hL)).mp (by linarith)
+
+theorem fourier_norm_of_product (h :
+    ∀ v, exponentialTransform K v * exponentialTransform K (-v) =
+      exponentialTransform L v * exponentialTransform L (-v)) (ξ : E) :
+    ‖exponentialTransform K (Liu.point ξ 0)‖ = ‖exponentialTransform L (Liu.point ξ 0)‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  exact Complex.ofReal_injective
+    ((Exit.product_sq K ξ).symm.trans ((h _).trans (Exit.product_sq L ξ)))
+
+/-- Recover equality at every displacement from the entire product identity
+by applying Plancherel to translated differences of the two indicators. -/
+theorem covariogram_iff_exponential_product (hK : Body K) (hL : Body L) :
+    covariogram K = covariogram L ↔ ∀ v, exponentialTransform K v * exponentialTransform K (-v) =
+      exponentialTransform L v * exponentialTransform L (-v) := by
+  exact ⟨exponential_product_of_covariogram hK hL,fun eq =>
+    covariogram_of_fourier hK hL (fourier_norm_of_product eq)⟩
 
 end Matheron

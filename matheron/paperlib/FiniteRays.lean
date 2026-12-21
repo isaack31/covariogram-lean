@@ -38,6 +38,22 @@ theorem ShiftPair.shift_upper {E : Type} [NormedAddCommGroup E] [InnerProductSpa
 
 namespace Liu
 
+/-- Finite canonical products contribute a polynomial and a linear
+exponential. This identity does not require conjugation symmetry. -/
+theorem finite_canonical {f : ℂ → ℂ} {S : Finset ℂ}
+    (off : ∀ z ∉ S, mult f z = 0) (c t : ℂ) :
+    Complex.exp (c*t) * canonical (mult f) t =
+      Complex.exp ((c + ∑ z ∈ S, (mult f z : ℂ) * z⁻¹)*t) *
+        (∏ z ∈ S, (1 - Polynomial.C z⁻¹ * Polynomial.X) ^ mult f z).eval t := by
+  rw [canonical,tprod_eq_prod (s := S) (fun z hz => by rw [off z hz,pow_zero]),
+    add_mul,Finset.sum_mul,Complex.exp_add,Complex.exp_sum,Polynomial.eval_prod,
+    mul_assoc,← Finset.prod_mul_distrib]
+  congr 1
+  refine Finset.prod_congr rfl fun z _ => ?_
+  rw [Complex.weierstrassFactor_one_left,mul_pow,Polynomial.eval_pow,Polynomial.eval_sub,
+    Polynomial.eval_one,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,
+    mul_assoc (mult f z : ℂ) z⁻¹ t,Complex.exp_nat_mul,mul_comm]
+
 theorem Ray.exp_polynomial {f : ℂ → ℂ} (h : Ray f)
     (fin : Set.Finite {z | f z = 0}) (herm : ∀ z, f (conj z) = conj (f z)) :
     ∃ (c : ℂ) (P : Polynomial ℂ), c.im = 0 ∧
@@ -69,14 +85,7 @@ theorem Ray.exp_polynomial {f : ℂ → ℂ} (h : Ray f)
       (fun z _ => Complex.conj_conj z) (fun z _ => Complex.conj_conj z) ?_
     intro z _
     rw [map_mul,map_natCast,map_inv₀,← cm z]
-  · rw [h.reconstruct,canonical,tprod_eq_prod (s := S) (fun z hz => by rw [off z hz,pow_zero]),
-      add_mul,Finset.sum_mul,Complex.exp_add,Complex.exp_sum,Polynomial.eval_prod,
-      mul_assoc,← Finset.prod_mul_distrib]
-    congr 1
-    refine Finset.prod_congr rfl fun z _ => ?_
-    rw [Complex.weierstrassFactor_one_left,mul_pow,Polynomial.eval_pow,Polynomial.eval_sub,
-      Polynomial.eval_one,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,
-      mul_assoc (mult f z : ℂ) z⁻¹ t,Complex.exp_nat_mul,mul_comm]
+  · rw [h.reconstruct,finite_canonical off]
 
 /-- Every eventual exponential lower bound on the positive ray has
 nonpositive exponent. No pointwise limit of growth rates is required. -/
@@ -113,40 +122,57 @@ theorem Ray.polynomial_of_finite {f : ℂ → ℂ} (h : Ray f)
   have zero : c = 0 := Complex.ext (by rw [Complex.zero_re]; linarith) (by rw [Complex.zero_im]; exact ci)
   exact ⟨P,fun t => by rw [e,zero,zero_mul,Complex.exp_zero,one_mul]⟩
 
-theorem noPositiveRate_of_growth {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {k : ℕ → ℕ} {A a : C(E,ℝ)} {u : E} {g : ℝ → ℂ} {C : ℝ}
-    (hk : StrictMono k) (lim : GrowthLimit k A a) (zero : a u = 0)
-    (shift : ∀ᶠ t : ℝ in atTop, ‖g t‖ ≤ Real.exp C * Real.exp (A (t • u))) :
-    NoPositiveRate g := by
-  intro c hc
+theorem rate_le_of_growth {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {k : ℕ → ℕ} {A a : C(E,ℝ)} {u : E} {c C : ℝ}
+    (hk : StrictMono k) (lim : GrowthLimit k A a)
+    (lower : ∀ᶠ t : ℝ in atTop, c*t ≤ C + A (t • u)) : c ≤ a u := by
   let s := Scales.grid ∘ k
   have esc : Scales.Escapes s := Scales.grid_escapes.comp hk
   have loss : Tendsto (fun n => (s n).avg (fun t => (C + A 0) / t)) atTop (𝓝 0) :=
     esc.limit (tendsto_id.const_div_atTop _)
-  have main : Tendsto (fun n => (s n).rate A u) atTop (𝓝 0) := by
-    have h := lim.conv u
-    rw [zero] at h
-    exact h
+  have main : Tendsto (fun n => (s n).rate A u) atTop (𝓝 (a u)) := lim.conv u
   have total := main.add loss
-  rw [zero_add] at total
+  rw [add_zero] at total
   refine le_of_tendsto_of_tendsto (tendsto_const_nhds (x := c)) total ?_
-  obtain ⟨R,hR⟩ := eventually_atTop.1 (hc.and shift)
+  obtain ⟨R,hR⟩ := eventually_atTop.1 lower
   filter_upwards [esc R] with n hn
   change c ≤ (s n).rate A u + (s n).avg (fun t => (C + A 0) / t)
   rw [Scales.rate_apply,← Scales.add]
   refine ((s n).const c).symm.trans_le ((s n).mono ?_)
   intro i hi
   have h := hR _ (hn i hi)
-  have b := h.1.trans h.2
-  rw [← Real.exp_add,Real.exp_le_exp] at b
   change c ≤ (A ((s n).t i • u) - A 0) / (s n).t i + (C + A 0) / (s n).t i
   rw [← add_div,le_div_iff₀ ((s n).pos i)]
-  linarith only [b]
+  linarith only [h]
+
+theorem noPositiveRate_of_growth {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {k : ℕ → ℕ} {A a : C(E,ℝ)} {u : E} {g : ℝ → ℂ} {C : ℝ}
+    (hk : StrictMono k) (lim : GrowthLimit k A a) (zero : a u = 0)
+    (shift : ∀ᶠ t : ℝ in atTop, ‖g t‖ ≤ Real.exp C * Real.exp (A (t • u))) :
+    NoPositiveRate g := by
+  intro c hc
+  refine (rate_le_of_growth (C := C) hk lim ?_).trans_eq zero
+  filter_upwards [hc,shift] with t lo hi
+  exact Real.exp_le_exp.mp ((lo.trans hi).trans_eq (Real.exp_add _ _).symm)
+
+theorem FiniteType.line_order {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {g : (E →L[ℝ] ℂ) → ℂ} (ht : FiniteType g) (v u : E →L[ℝ] ℂ) :
+    OrderLE (fun z : ℂ => g (v + z • u)) 1 := by
+  obtain ⟨A,R,ha,hr,bound⟩ := ht
+  intro a h
+  refine (Asymptotics.IsBigO.of_bound (A * Real.exp (R * ‖v‖)) ?_).trans
+    (isBigO_exp_mul_norm_rpow (R * ‖u‖) h)
+  refine Eventually.of_forall fun z => ?_
+  rw [Real.norm_eq_abs,Real.abs_exp,Real.rpow_one,
+    mul_assoc,← Real.exp_add]
+  refine (bound _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha)
+  calc
+    _ ≤ R * (‖v‖ + ‖z • u‖) := mul_le_mul_of_nonneg_left (norm_add_le _ _) hr
+    _ = _ := by rw [norm_smul]; ring
 
 theorem FiniteType.shifted_ray {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {g : (E →L[ℝ] ℂ) → ℂ} (ht : FiniteType g) (an : AnalyticOnNhd ℂ g univ)
     (v u : E →L[ℝ] ℂ) (nv : g v ≠ 0) : Ray (fun z : ℂ => g (v + z • u) / g v) := by
-  obtain ⟨A,R,ha,hr,bound⟩ := ht
   refine ⟨?_,?_,?_⟩
   · intro z
     have path : AnalyticAt ℂ (fun w : ℂ => v + w • u) z :=
@@ -157,17 +183,8 @@ theorem FiniteType.shifted_ray {E : Type} [NormedAddCommGroup E] [InnerProductSp
       ext1 x
       exact zero_mul (u x)
     rw [zero,add_zero,div_self nv]
-  · intro a h
-    refine (Asymptotics.IsBigO.of_bound (A * Real.exp (R * ‖v‖) / ‖g v‖) ?_).trans
-      (isBigO_exp_mul_norm_rpow (R * ‖u‖) h)
-    refine Eventually.of_forall fun z => ?_
-    rw [norm_div,Real.norm_eq_abs,Real.abs_exp,Real.rpow_one,div_mul_eq_mul_div,
-      mul_assoc,← Real.exp_add]
-    apply div_le_div_of_nonneg_right _ (norm_nonneg _)
-    refine (bound _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha)
-    calc
-      _ ≤ R * (‖v‖ + ‖z • u‖) := mul_le_mul_of_nonneg_left (norm_add_le _ _) hr
-      _ = _ := by rw [norm_smul]; ring
+  · simp only [div_eq_mul_inv]
+    exact (ht.line_order v u).mul (orderLE_const _ _)
 
 variable {n : ℕ}
 local notation "V" => EuclideanSpace ℝ (Fin n)

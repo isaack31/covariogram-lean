@@ -82,11 +82,13 @@ private theorem reflected_support (hK : Body K) (c u : V) :
   rw [reflect_apply, support_body, innerSupportFun_vadd, innerSupportFun_vadd,
     innerSupportFun_neg, inner_neg_left, inner_neg_right, neg_neg]
 
-/-- Minkowski's inequality with its equality case, once with K, once
-with −K. The very same two measures are used in both tests. -/
-theorem strictTests (hn : 2 ≤ n) (hK : Body K) (hL : Body L) :
-    StrictTests hK L (surface (body hK)) (surface (body hL)) := by
-  intro vol bad c
+/-- The reflected inequality only needs the second obstruction to
+equivalence. In particular it applies to a body compared to itself
+when the body has no centre of symmetry. -/
+theorem strict_reflection (hn : 2 ≤ n) (hK : Body K) (hL : Body L)
+    (vol : volume K = volume L) (bad : ¬ ∃ x, ∀ y, y ∈ K ↔ x-y ∈ L) (c : V) :
+    areaTest (surface (body hK)) (hK.support c) <
+      areaTest (surface (body hL)) (reflect (hK.support c)) := by
   let A := body hL
   let B := body hK
   have negvol : volume ((-B : ConvexBody V) : Set V) = volume K := by
@@ -103,6 +105,31 @@ theorem strictTests (hn : 2 ≤ n) (hK : Body K) (hL : Body L) :
   have pos : 0 < (n : ℝ)⁻¹ := inv_pos.mpr (by exact_mod_cast (show 0 < n by omega))
   have base := mixed_test hn B B (-c) _ (support_body hK c)
   rw [mixedQuermassintegral_self] at base
+  have eq : quermassintegralMixed 0 B = quermassintegralMixed 0 (-B) := by
+    have hn1 : 1 ≤ n := by omega
+    rw [quermassintegralMixed_zero hn1, quermassintegralMixed_zero hn1, Measure.real,
+      Measure.real, negvol]
+    rfl
+  apply (mul_lt_mul_iff_right₀ pos).mp
+  rw [base, eq, mixed_test hn A (-B) c _ (reflected_support hK c)]
+  apply strict_mixed hn A (-B) hL.full negfull (vol.symm.trans negvol.symm)
+  rintro ⟨x, hx⟩
+  apply bad
+  refine ⟨x, fun y => ?_⟩
+  change y ∈ B ↔ x - y ∈ A
+  rw [hx, ConvexBody.mem_vadd, ConvexBody.mem_neg, sub_eq_add_neg, neg_add_cancel_left,
+    neg_neg]
+
+/-- Minkowski's inequality with its equality case, once with K, once
+with −K. The very same two measures are used in both tests. -/
+theorem strictTests (hn : 2 ≤ n) (hK : Body K) (hL : Body L) :
+    StrictTests hK L (surface (body hK)) (surface (body hL)) := by
+  intro vol bad c
+  let A := body hL
+  let B := body hK
+  have pos : 0 < (n : ℝ)⁻¹ := inv_pos.mpr (by exact_mod_cast (show 0 < n by omega))
+  have base := mixed_test hn B B (-c) _ (support_body hK c)
+  rw [mixedQuermassintegral_self] at base
   constructor
   · apply (mul_lt_mul_iff_right₀ pos).mp
     rw [base, mixed_test hn A B (-c) _ (support_body hK c)]
@@ -113,21 +140,7 @@ theorem strictTests (hn : 2 ≤ n) (hK : Body K) (hL : Body L) :
     refine ⟨x, fun y => ?_⟩
     change y ∈ B ↔ y + x ∈ A
     rw [hx, ConvexBody.mem_vadd, add_comm y x, neg_add_cancel_left]
-  · have eq : quermassintegralMixed 0 B = quermassintegralMixed 0 (-B) := by
-      have hn1 : 1 ≤ n := by omega
-      rw [quermassintegralMixed_zero hn1, quermassintegralMixed_zero hn1, Measure.real,
-        Measure.real, negvol]
-      rfl
-    apply (mul_lt_mul_iff_right₀ pos).mp
-    rw [base, eq, mixed_test hn A (-B) c _ (reflected_support hK c)]
-    apply strict_mixed hn A (-B) hL.full negfull (vol.symm.trans negvol.symm)
-    rintro ⟨x, hx⟩
-    apply bad
-    right
-    refine ⟨x, fun y => ?_⟩
-    change y ∈ B ↔ x - y ∈ A
-    rw [hx, ConvexBody.mem_vadd, ConvexBody.mem_neg, sub_eq_add_neg, neg_add_cancel_left,
-      neg_neg]
+  exact strict_reflection hn hK hL vol (fun e => bad (.inr e)) c
 
 /-- The remaining boundary moments are for the actual surface measures.
 There is no hypothesis on strict comparisons or even tests. -/

@@ -54,7 +54,7 @@ private theorem tilted_sq (hK : Body K) (p : E → ℝ) (x : E) :
       sq_abs, mul_pow, Tilt, Tilt, two_smul, inner_add_left, Real.exp_add, pow_two]
   · simp [tilted, hu]
 
-private theorem integral_sq_norm {f : E → ℂ} (h : MemLp f 2) :
+theorem integral_sq_norm {f : E → ℂ} (h : MemLp f 2) :
     (∫ u, ‖f u‖ ^ 2) = (eLpNorm f 2 volume).toReal ^ 2 := by
   let F := h.toLp f
   calc

@@ -33,6 +33,63 @@ theorem uniform_slope_degree {f : ℕ → ℂ → ℂ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => (E →L[ℝ] ℂ)
 
+/-- Uniform affine growth of disk counts on bounded families of directions.
+The intercept is needed because the shift need not be zero. -/
+theorem FiniteType.shifted_growth {g : V → ℂ} (ht : FiniteType g)
+    (an : AnalyticOnNhd ℂ g univ) (v : V) (nv : g v ≠ 0) {D : ℝ} (hd : 0 ≤ D) :
+    ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ ∀ r : ℝ, 0 < r → ∀ u : V, ‖u‖ ≤ D →
+      (↑(∑ᶠ z, MeromorphicOn.divisor (fun t : ℂ => g (v + t • u) / g v)
+        (Metric.closedBall 0 r) z) : ℝ) ≤ a + b*r := by
+  obtain ⟨A,R,ha,hr,bound⟩ := ht
+  let H := max 1 (A * Real.exp (R * ‖v‖) / ‖g v‖)
+  let P := 2*R*D
+  have one : 1 ≤ H := le_max_left _ _
+  have nz : 0 < H := zero_lt_one.trans_le one
+  have pn : 0 ≤ P := by unfold P; positivity
+  have log2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨Real.log H / Real.log 2,P / Real.log 2,
+    div_nonneg (Real.log_nonneg one) log2.le,div_nonneg pn log2.le,?_⟩
+  intro r pos u hu
+  let M := H * Real.exp (P*r)
+  have cone : 1 ≤ M := one_le_mul_of_one_le_of_one_le one
+    (Real.one_le_exp_iff.mpr (mul_nonneg pn pos.le))
+  have hi : A * Real.exp (R * (‖v‖ + 2*r*D)) / ‖g v‖ ≤ M := by
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right (le_max_right 1 _)
+      (Real.exp_pos (P*r)).le)
+    rw [show R * (‖v‖ + 2*r*D) = R*‖v‖ + P*r by unfold P;ring,Real.exp_add]
+    ring
+  let F := fun t : ℂ => g (v + t • u) / g v
+  have ray : Ray F := FiniteType.shifted_ray ⟨A,R,ha,hr,bound⟩ an v u nv
+  have p2 : 0 < 2*r := by positivity
+  have cnt := AnalyticOnNhd.sum_divisor_le (f := F) (c := 0)
+    (r := r) (R := 2*r) (M := M)
+    (by simpa [abs_of_pos pos]) (by rw [abs_of_pos p2,abs_of_pos pos]; linarith)
+    cone (fun z _ => ray.entire.analyticAt z) (by rw [ray.at_zero]; norm_num)
+    (fun z hz => by
+      rw [Metric.mem_sphere,dist_zero_right,abs_of_pos p2] at hz
+      unfold F
+      rw [norm_div]
+      refine le_trans (div_le_div_of_nonneg_right ((bound _).trans ?_) (norm_nonneg _)) hi
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+        (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans ?_) hr)) ha
+      rw [norm_smul,hz]
+      exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hu p2.le))
+  rw [abs_of_pos pos,ray.at_zero,norm_one,div_one,mul_div_cancel_right₀ _ pos.ne'] at cnt
+  refine cnt.trans_eq ?_
+  unfold M
+  rw [Real.log_mul nz.ne' (Real.exp_pos _).ne',Real.log_exp]
+  ring
+
+/-- Uniform initial Jensen bound for normalized shifted factors on bounded
+families of directions. Zeros are counted with multiplicity. -/
+theorem FiniteType.shifted_count {g : V → ℂ} (ht : FiniteType g)
+    (an : AnalyticOnNhd ℂ g univ) (v : V) (nv : g v ≠ 0) (D : ℝ) {r : ℝ} (pos : 0 < r) :
+    ∃ B : ℝ, ∀ u : V, ‖u‖ ≤ D →
+      (↑(∑ᶠ z, MeromorphicOn.divisor (fun t : ℂ => g (v + t • u) / g v)
+        (Metric.closedBall 0 r) z) : ℝ) ≤ B := by
+  obtain ⟨a,b,_,_,bound⟩ := ht.shifted_growth an v nv (le_max_left 0 D)
+  exact ⟨a+b*r,fun u hu => bound r pos u (hu.trans (le_max_right _ _))⟩
+
 theorem analytic_direction_jet {g : V → ℂ} (hg : AnalyticOnNhd ℂ g univ)
     (k : ℕ) (u : V) :
     AnalyticOnNhd ℂ (fun i : V => lineJet g k i u) univ := by
@@ -130,16 +187,16 @@ The atomless probability lives on complex slopes and is carried by real
 horizontal directions. The extra point in the pole space is infinity. -/
 def RadialData (g : Dual → ℂ) (b : C(Space,ℝ)) (v : Dual) : Prop :=
   ∃ (y : Space) (l r : Dual) (μ : Measure ℂ) (ν : ℕ → Measure (ℂ ⊕ Unit))
-    (a : ℕ → ℝ) (ε : ℝ) (c : ℕ) (C ρ : ℝ),
+    (a : ℕ → ℝ) (M : ℂ → ℕ → ℕ) (ε : ℝ) (c : ℕ) (C ρ : ℝ),
     v = axis y ∧
     (∀ i ∈ horizontal b, ∃ s t : ℂ, i = s • l + t • r) ∧
     IsProbabilityMeasure μ ∧ NullSingletonClass μ ∧
     (∀ᵐ z ∂μ, ∃ u ∈ (directions (summand b))ᗮ, l + z • r = axis u) ∧
     0 < ε ∧ (∀ k, ν k univ = (k : ℝ≥0∞)) ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧
-    ComparisonControl μ (radialCount ν a ε) ν c C ρ ∧
-    (∀ᵐ z ∂μ, ∀ n : ℕ, OrderedThreshold (potential ν a ε z n) (n : ℝ)) ∧
+    ComparisonControl μ M ν c C ρ ∧
     ∀ᵐ z ∂μ, {t : ℂ | g (v + t • (l + z • r)) = 0}.Infinite →
-      ∀ k, Integrable (poleKernel z 0) (ν k)
+      ∃ᶠ n : ℕ in atTop,
+        (n:ℝ) < potential ν a ε z n (M z n) - potential ν a ε z n (M z n + 1)
 
 /-- In every spanning chart, only countably many slopes representing
 real horizontal directions give a ray with a finite zero set. -/
@@ -152,9 +209,9 @@ def SparseFiniteRays (g : Dual → ℂ) (b : C(Space,ℝ)) (v : Dual) : Prop :=
 theorem RadialData.not_sparse {g : Dual → ℂ} {b : C(Space,ℝ)} {v : Dual}
     (data : RadialData g b v) : ¬ SparseFiniteRays g b v := by
   rintro rare
-  obtain ⟨y,l,r,μ,ν,a,ε,c,C,ρ,rfl,span,prob,atoms,dirs,hε,mass,hc,hC,hρ,ctrl,cut,raw⟩ := data
+  obtain ⟨y,l,r,μ,ν,a,M,ε,c,C,ρ,rfl,span,prob,atoms,dirs,hε,mass,hc,hC,hρ,ctrl,cut⟩ := data
   let zeros (z : ℂ) := {t : ℂ | g (axis y + t • (l + z • r)) = 0}
-  have fin := finite_radial zeros ν a hε mass hc hC hρ ctrl cut raw
+  have fin := finite_radial zeros ν a M hε mass hc hC hρ ctrl cut
   obtain ⟨z,hd,hz,out⟩ := (dirs.and (fin.and ((rare y l r rfl span).ae_notMem μ))).exists
   exact out ⟨hd,hz⟩
 
